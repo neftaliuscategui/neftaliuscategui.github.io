@@ -803,7 +803,9 @@ function mostrarAviso(forzar) {
 }
 
 /* ---------------- Ventana de bendición (sale después del aviso) ---------------- */
-function mostrarBendicion(forzar) {
+/*  alCerrar (opcional): se usa en la bienvenida de entrada. La página solo se carga
+ *  cuando la persona toca el botón; tocar afuera de la ventana no la cierra. */
+function mostrarBendicion(forzar, alCerrar) {
   var c = M.cfg;
   if (!forzar && (!si(c.BENDICION_ACTIVA) || leerSS('neft_bendicion_vista') === '1')) return;
   var v = $('velo-bendicion'); if (v) v.remove();
@@ -814,10 +816,10 @@ function mostrarBendicion(forzar) {
     '<button class="btn amen" id="cerrarBendicion"><span' + (EDITAR ? ' data-cfg="BENDICION_BOTON" contenteditable="true"' : '') + '>' + esc(c.BENDICION_BOTON || 'Amén') + '</span></button>' +
     (EDITAR ? '<button class="cerrar" id="cerrarBendicion2">Cerrar vista previa</button>' : '') + '</div>';
   document.body.appendChild(div);
-  function cerrar() { guardarSS('neft_bendicion_vista', '1'); div.remove(); }
+  function cerrar() { guardarSS('neft_bendicion_vista', '1'); div.remove(); if (alCerrar) alCerrar(); }
   $('cerrarBendicion').onclick = function () { if (!EDITAR) cerrar(); };
   if ($('cerrarBendicion2')) $('cerrarBendicion2').onclick = cerrar;
-  div.addEventListener('click', function (e) { if (e.target === div && !EDITAR) cerrar(); });
+  div.addEventListener('click', function (e) { if (e.target === div && !EDITAR && !alCerrar) cerrar(); });
 }
 
 
@@ -1532,7 +1534,32 @@ function leerParam(nombre) {
   return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
 }
 
-function arrancar(intento) {
+/* ---------------------------------------------------------------------
+ *  BIENVENIDA DE ENTRADA
+ *  Al abrir la página solo se pide el mensaje de bienvenida (api=bienvenida).
+ *  Los productos, textos y demás contenido NO se piden hasta que la persona
+ *  toca el botón (Amén). Así un bot o sistema automático solo ve la bienvenida.
+ *  - Si vuelve de un pago (?pedido=...) o ya aceptó en esta sesión, carga directo.
+ *  - Si BENDICION_ACTIVA = NO o falla la bienvenida, carga directo como antes.
+ * --------------------------------------------------------------------- */
+function arrancar() {
+  var pedido = leerParam('pedido'), token = leerParam('t');
+  if ((pedido && token) || leerSS('neft_bendicion_vista') === '1') { cargarTodo(0); return; }
+  llamarApi({ api: 'bienvenida' })
+    .then(function (d) {
+      if (!d || !d.config || !si(d.config.BENDICION_ACTIVA)) { cargarTodo(0); return; }
+      M = { cfg: d.config, productos: [], nosotros: [], videos: [] };
+      aplicarColores();
+      var c = $('cargaInicial'); if (c) c.style.display = 'none';
+      mostrarBendicion(true, function () {
+        var c2 = $('cargaInicial'); if (c2) { c2.style.display = 'flex'; c2.style.opacity = '1'; }
+        cargarTodo(0);
+      });
+    })
+    .catch(function () { cargarTodo(0); });
+}
+
+function cargarTodo(intento) {
   llamarApi({ api: 'datos' })
     .then(function (d) {
       if (!d || d.ok === false) throw new Error('sin datos');
@@ -1553,14 +1580,14 @@ function arrancar(intento) {
       setTimeout(function () { mostrarAviso(false); }, 700);
     })
     .catch(function () {
-      if ((intento || 0) < 2) { setTimeout(function () { arrancar((intento || 0) + 1); }, 1500); return; }
+      if ((intento || 0) < 2) { setTimeout(function () { cargarTodo((intento || 0) + 1); }, 1500); return; }
       var c = $('cargaInicial');
       if (c) c.innerHTML = '<div style="width:58px;height:58px;border-radius:16px;background:#e50914;color:#fff;display:grid;place-items:center;font-weight:800;font-size:26px;">N</div>' +
         '<div style="color:#6b6b6b;font-size:15px;font-weight:600;text-align:center;padding:0 24px;">No pudimos cargar la tienda. Revisa tu conexión.</div>' +
         '<button onclick="location.reload()" style="border:none;background:#e50914;color:#fff;font-weight:700;font-size:15px;padding:13px 26px;border-radius:12px;cursor:pointer;">Intentar de nuevo</button>';
     });
 }
-arrancar(0);
+arrancar();
 </script>
 </body>
 </html>

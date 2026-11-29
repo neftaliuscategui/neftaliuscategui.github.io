@@ -1474,9 +1474,9 @@ var COMPRA = (function () {
       return;
     }
     temporizador = setTimeout(function () {
-      llamarApi({ api: 'pedido', pedido: res.pedido, t: res.token })
+      llamarApi({ api: 'pedido', pedido: res.pedido, t: res.token, 'bold-tx-status': res.pista || '' })
         .then(function (r) {
-          r = r || {}; r.token = res.token; if (!r.pedido) r.pedido = res.pedido;
+          r = r || {}; r.token = res.token; r.pista = res.pista; if (!r.pedido) r.pedido = res.pedido;
           if (r.estado === 'PENDIENTE') esperar(res); else mostrarResultado(r);
         })
         .catch(function () { esperar(res); });
@@ -1520,9 +1520,10 @@ function arrancar(intento) {
       // Regreso del pago (PSE): ?pedido=...&t=...
       var pedido = leerParam('pedido'), token = leerParam('t');
       if (pedido && token) {
-        COMPRA.mostrarResultado({ estado: 'PENDIENTE', pedido: pedido, token: token, primeraVez: true });
-        llamarApi({ api: 'pedido', pedido: pedido, t: token, 'bold-tx-status': leerParam('bold-tx-status') })
-          .then(function (r) { r = r || {}; r.token = token; if (!r.pedido) r.pedido = pedido; if (r.estado !== 'PENDIENTE') COMPRA.mostrarResultado(r); })
+        var pista = leerParam('bold-tx-status');
+        COMPRA.mostrarResultado({ estado: 'PENDIENTE', pedido: pedido, token: token, pista: pista });
+        llamarApi({ api: 'pedido', pedido: pedido, t: token, 'bold-tx-status': pista })
+          .then(function (r) { r = r || {}; r.token = token; r.pista = pista; if (!r.pedido) r.pedido = pedido; if (r.estado !== 'PENDIENTE') COMPRA.mostrarResultado(r); })
           .catch(function () {});
         return;
       }

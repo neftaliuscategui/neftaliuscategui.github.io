@@ -23,113 +23,1520 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://neftaliuscategui.com/imagenes/preview.jpg" />
 
-  <!-- Logo de la pestaña del navegador (cuadro rojo con la N, igual al logo de la página) -->
+  <!-- Logo de la pestaña del navegador -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e50914'/%3E%3Ctext x='32' y='45' font-family='Arial,Helvetica,sans-serif' font-size='38' font-weight='900' fill='%23ffffff' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23e50914'/%3E%3Ctext x='90' y='126' font-family='Arial,Helvetica,sans-serif' font-size='108' font-weight='900' fill='%23ffffff' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E" />
 
-  <!-- Conecta antes con Google para que la tienda cargue más rápido -->
-  <link rel="preconnect" href="https://script.google.com" />
-  <link rel="preconnect" href="https://script.googleusercontent.com" />
+  <!-- Conecta antes con el servidor de datos para cargar más rápido -->
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
   <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #ffffff;
+    /* =====================================================================
+     *  BASE  —  diseño limpio, un solo color (sin degradados)
+     *  El tema (CLARO / OSCURO) y el color principal salen de la hoja.
+     * ===================================================================== */
+    :root {
+      --c1: #e50914;          /* color principal */
+      --sobre-c1: #ffffff;    /* texto encima del color principal */
+      --bg: #ffffff;          /* fondo */
+      --sup: #f5f5f4;         /* tarjetas */
+      --sup2: #ececea;        /* detalles */
+      --txt: #141414;
+      --suave: #6b6b6b;
+      --borde: #e4e4e1;
+      --sombra: 0 10px 30px -18px rgba(0,0,0,.25);
+      --radio: 20px;
+      --wa: #25d366;
+      --ig: #d62976;
+    }
+    body.tema-oscuro {
+      --bg: #0f0f10; --sup: #18181a; --sup2: #222225; --txt: #f4f4f5; --suave: #a1a1aa; --borde: #2a2a2e;
+      --sombra: 0 14px 40px -20px rgba(0,0,0,.8);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; font-family: 'Outfit', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg); color: var(--txt); overflow-x: hidden; -webkit-font-smoothing: antialiased; transition: background .3s, color .3s;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+    img { max-width: 100%; }
+    .luces { display: none; }
+    .envoltura { position: relative; z-index: 1; }
+    .contenedor { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 22px; }
+    .degradado { color: var(--c1); }
+
+    /* Barra de anuncio */
+    .barra { position: relative; z-index: 60; background: var(--c1); color: var(--sobre-c1); font-weight: 600; font-size: 14px; overflow: hidden; }
+    .barra .pista { display: flex; width: max-content; animation: correr 30s linear infinite; padding: 10px 0; }
+    .barra .pista span { padding: 0 40px; white-space: nowrap; }
+    @keyframes correr { to { transform: translateX(-50%); } }
+
+    /* Navegación */
+    .nav { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--borde); }
+    .nav .contenedor { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 68px; }
+    .logo { font-weight: 800; font-size: 23px; letter-spacing: .5px; display: flex; align-items: center; gap: 10px; }
+    .logo i { width: 34px; height: 34px; border-radius: 10px; background: var(--c1); color: var(--sobre-c1); display: grid; place-items: center; font-style: normal; font-size: 16px; }
+    .nav-links { display: flex; gap: 4px; }
+    .nav-links button { background: none; border: none; color: var(--suave); font-size: 15px; font-weight: 500; padding: 9px 14px; border-radius: 10px; cursor: pointer; transition: .2s; }
+    .nav-links button:hover { color: var(--txt); background: var(--sup); }
+    .nav-cta { display: flex; gap: 8px; }
+    @media (max-width: 860px) { .nav-links { display: none; } }
+
+    /* Botones */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 1px solid transparent; cursor: pointer; font-weight: 600; font-size: 15px;
+      padding: 13px 22px; border-radius: 12px; color: #fff; transition: transform .2s, background .2s, opacity .2s; white-space: nowrap; }
+    .btn:hover { transform: translateY(-2px); opacity: .92; }
+    .btn svg { width: 19px; height: 19px; flex: none; }
+    .btn-principal { background: var(--c1); color: var(--sobre-c1); }
+    .btn-principal svg { fill: var(--sobre-c1); }
+    .btn-vidrio { background: var(--sup); border-color: var(--borde); color: var(--txt); }
+    .btn-vidrio svg { stroke: var(--txt); }
+    .btn-wa { background: var(--wa); }
+    .btn-ig { background: var(--ig); }
+    .btn-peq { padding: 9px 15px; font-size: 14px; }
+    .btn-peq svg { width: 17px; height: 17px; }
+    @media (max-width: 520px) { .nav-cta .btn span { display: none; } .nav-cta .btn { padding: 10px; } }
+
+    /* Portada */
+    .hero { padding: 84px 0 70px; }
+    .hero .contenedor { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; }
+    .pildora { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: var(--sup); border: 1px solid var(--borde); font-size: 14px; font-weight: 600; color: var(--txt); }
+    .hero h1 { font-size: clamp(38px, 6vw, 72px); line-height: 1.04; margin: 22px 0 18px; font-weight: 800; letter-spacing: -1.5px; }
+    .hero p.sub { font-size: clamp(17px, 2vw, 20px); color: var(--suave); max-width: 560px; margin: 0 0 32px; line-height: 1.6; }
+    .hero .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+    .cifras { display: flex; flex-wrap: wrap; gap: 30px; margin-top: 44px; padding-top: 26px; border-top: 1px solid var(--borde); }
+    .cifra b { display: block; font-size: 28px; font-weight: 800; }
+    .cifra small { color: var(--suave); font-size: 14px; }
+
+    .orbita { position: relative; aspect-ratio: 1; max-width: 440px; width: 100%; margin: 0 auto; }
+    .orbita .centro { position: absolute; inset: 24%; border-radius: 50%; background: var(--c1); color: var(--sobre-c1);
+      display: grid; place-items: center; font-weight: 800; font-size: clamp(16px, 2.1vw, 24px); letter-spacing: 1px; text-align: center; padding: 18px; word-break: break-word; animation: latir 5s ease-in-out infinite; }
+    .orbita .anillo { position: absolute; inset: 4%; border-radius: 50%; border: 1.5px dashed var(--borde); animation: girar 50s linear infinite; }
+    .orbita .chip { position: absolute; width: 76px; height: 76px; border-radius: 20px; background: #fff; display: grid; place-items: center; padding: 12px;
+      border: 1px solid var(--borde); box-shadow: var(--sombra); animation: flotar 6s ease-in-out infinite; }
+    .orbita .chip img { max-height: 100%; object-fit: contain; }
+    @keyframes girar { to { transform: rotate(360deg); } }
+    @keyframes latir { 50% { transform: scale(1.03); } }
+    @keyframes flotar { 50% { transform: translateY(-12px); } }
+    @media (max-width: 900px) {
+      .hero { padding: 50px 0 40px; }
+      .hero .contenedor { grid-template-columns: 1fr; }
+      .orbita { max-width: 300px; margin-top: 10px; }
+      .orbita .chip { width: 58px; height: 58px; border-radius: 16px; padding: 9px; }
+      .flotantes .burbuja { display: none; }
     }
 
-    iframe {
-      width: 100%;
-      height: 100vh;
-      height: 100dvh;
-      border: none;
-      display: block;
+    /* Secciones */
+    .seccion { padding: 80px 0; position: relative; }
+    .seccion:nth-of-type(even) { background: var(--sup); }
+    .seccion:nth-of-type(even) .tarjeta, .seccion:nth-of-type(even) .bloque, .seccion:nth-of-type(even) .contacto { background: var(--bg); }
+    .cabecera { text-align: center; margin-bottom: 44px; }
+    .cabecera h2 { font-size: clamp(30px, 4.2vw, 46px); margin: 14px 0 10px; font-weight: 800; letter-spacing: -1px; }
+    .cabecera p { color: var(--suave); font-size: 18px; margin: 0 auto; max-width: 620px; }
+
+    /* Productos */
+    .grid-productos { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+    .tarjeta { position: relative; padding: 26px 22px 22px; border-radius: var(--radio); background: var(--sup); border: 1px solid var(--borde);
+      display: flex; flex-direction: column; align-items: center; text-align: center; transition: transform .3s, box-shadow .3s, border-color .3s; overflow: hidden; }
+    .tarjeta:hover { transform: translateY(-6px); box-shadow: var(--sombra); border-color: var(--c1); }
+    .tarjeta .marco { width: 112px; height: 112px; border-radius: 24px; background: #fff; border: 1px solid var(--borde); display: grid; place-items: center; padding: 16px; margin-bottom: 18px; transition: transform .3s; }
+    .tarjeta:hover .marco { transform: scale(1.05); }
+    .tarjeta .marco img { max-height: 80px; object-fit: contain; }
+    .tarjeta h3 { margin: 0 0 6px; font-size: 19px; font-weight: 700; }
+    .tarjeta .precio { font-size: 30px; font-weight: 800; margin: 4px 0 18px; }
+    .tarjeta .acciones { display: flex; gap: 8px; width: 100%; margin-top: auto; }
+    .tarjeta .acciones .btn { flex: 1; }
+    .tarjeta .acciones .btn.solo-icono { flex: none; width: 48px; padding: 0; }
+    .etiqueta { position: absolute; top: 14px; left: 14px; background: var(--c1); color: var(--sobre-c1); font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; padding: 5px 10px; border-radius: 8px; }
+
+    /* Nosotros */
+    .bloques { display: grid; gap: 20px; }
+    .bloque { padding: 34px; border-radius: var(--radio); background: var(--sup); border: 1px solid var(--borde); }
+    .bloque h3 { font-size: 25px; margin: 0 0 14px; font-weight: 800; }
+    .bloque p { color: var(--suave); font-size: 17px; line-height: 1.75; margin: 0 0 12px; }
+    .ventajas { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-top: 6px; }
+    .ventaja { display: flex; gap: 14px; padding: 18px; border-radius: 16px; background: var(--bg); border: 1px solid var(--borde); }
+    .ventaja .ico { width: 40px; height: 40px; flex: none; border-radius: 12px; background: var(--c1); color: var(--sobre-c1); display: grid; place-items: center; font-weight: 800; }
+    .ventaja b { display: block; margin-bottom: 4px; font-size: 16px; }
+    .ventaja span { color: var(--suave); font-size: 14.5px; line-height: 1.5; }
+
+    /* Videos */
+    .grid-videos { display: flex; flex-wrap: wrap; justify-content: center; gap: 26px; }
+    .grid-videos .instagram-media { border-radius: 16px !important; overflow: hidden; }
+
+    /* Contacto */
+    .contacto { padding: 54px 34px; border-radius: 28px; text-align: center; background: var(--sup); border: 1px solid var(--borde); }
+    .contacto h2 { font-size: clamp(28px, 4.2vw, 46px); margin: 16px 0 12px; font-weight: 800; }
+    .contacto p { color: var(--suave); font-size: 18px; max-width: 640px; margin: 0 auto 30px; line-height: 1.6; }
+    .contacto .acciones { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .contacto .btn { padding: 15px 26px; font-size: 16px; }
+
+    /* Pie */
+    footer { border-top: 1px solid var(--borde); padding: 40px 0 110px; text-align: center; color: var(--suave); font-size: 14px; }
+    footer .logo { justify-content: center; color: var(--txt); margin-bottom: 12px; }
+    footer p { margin: 6px 0; }
+    footer a { color: var(--txt); }
+    .link-admin { background: none; border: none; color: var(--suave); opacity: .5; cursor: pointer; font-size: 12px; margin-top: 12px; }
+    .link-admin:hover { opacity: 1; }
+
+    /* Botones flotantes */
+    .flotantes { position: fixed; right: 20px; bottom: 20px; z-index: 70; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+    .flotantes .burbuja { background: var(--bg); color: var(--txt); border: 1px solid var(--borde); box-shadow: var(--sombra); padding: 10px 16px; border-radius: 14px 14px 4px 14px; font-size: 14px; font-weight: 600; animation: entrar .8s ease-out; }
+    .flotantes a { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 10px 24px -10px rgba(0,0,0,.5); transition: transform .25s; }
+    .flotantes a:hover { transform: scale(1.1); }
+    .flotantes a svg { width: 30px; height: 30px; }
+    .flotantes a.wa { background: var(--wa); animation: pulso 2.4s infinite; }
+    .flotantes a.ig { background: var(--ig); }
+    @keyframes pulso { 0% { box-shadow: 0 0 0 0 rgba(37,211,102,.5); } 70% { box-shadow: 0 0 0 16px rgba(37,211,102,0); } 100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); } }
+    @keyframes entrar { from { opacity: 0; transform: translateY(10px); } }
+
+    /* Aviso */
+    .velo { position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,.55); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 20px; animation: aparecer .3s; }
+    @keyframes aparecer { from { opacity: 0; } }
+    .aviso { width: 100%; max-width: 430px; border-radius: 24px; padding: 32px 26px 24px; text-align: center; background: var(--bg); color: var(--txt); border: 1px solid var(--borde); box-shadow: 0 30px 70px -20px rgba(0,0,0,.6); animation: subir .45s cubic-bezier(.2,.9,.3,1.2); }
+    @keyframes subir { from { transform: translateY(30px) scale(.96); opacity: 0; } }
+    .aviso .ico { width: 68px; height: 68px; border-radius: 20px; margin: 0 auto 18px; display: grid; place-items: center; font-size: 32px; background: var(--sup); border: 1px solid var(--borde); }
+    .aviso h2 { margin: 0 0 10px; font-size: 24px; font-weight: 800; }
+    .aviso p { color: var(--suave); margin: 0 0 22px; font-size: 16px; line-height: 1.6; }
+    .aviso .btn { width: 100%; margin-bottom: 10px; padding: 14px; }
+    .aviso .cerrar { background: none; border: none; color: var(--suave); cursor: pointer; font-size: 15px; margin-top: 6px; text-decoration: underline; }
+
+    /* Frase de Dios en el inicio */
+    .dios { display: flex; align-items: center; gap: 10px; margin: 18px 0 0; padding: 10px 16px; border-left: 3px solid var(--c1); background: var(--sup); border-radius: 0 12px 12px 0; color: var(--suave); font-size: 15.5px; font-style: italic; line-height: 1.5; max-width: 560px; position: relative; }
+    /* Ventana de bendición */
+    .bendicion .ico { background: var(--c1); border-color: var(--c1); color: var(--sobre-c1); animation: latir 3s ease-in-out infinite; }
+    .bendicion .versiculo { display: block; margin: -6px 0 22px; padding: 14px 16px; border-radius: 14px; background: var(--sup); border: 1px solid var(--borde); color: var(--txt); font-style: italic; font-size: 15px; line-height: 1.55; }
+    .bendicion .amen { background: var(--c1); color: var(--sobre-c1); }
+
+    /* Animación al hacer scroll */
+    .revelar { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+    .revelar.visto { opacity: 1; transform: none; }
+
+    /* Las herramientas del administrador siempre en oscuro */
+    .editor-barra, .panel, .login, .editor-boton, .ed-herr {
+      --txt: #f4f4f5; --suave: #a1a1aa; --borde: #2e2e33; color: #f4f4f5;
     }
 
-    /* Pantalla de carga: se ve al instante */
-    #carga {
-      position: fixed; inset: 0; z-index: 10;
-      background: #ffffff;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      transition: opacity .4s ease;
-    }
-    #carga.oculta { opacity: 0; pointer-events: none; }
-    .logo-n {
-      width: 58px; height: 58px; border-radius: 16px; background: #e50914; color: #fff;
-      display: grid; place-items: center; font-weight: 800; font-size: 26px;
-    }
-    .girador {
-      width: 42px; height: 42px; border-radius: 50%;
-      border: 4px solid #eeeeee; border-top-color: #e50914;
-      animation: gira .8s linear infinite;
-    }
-    @keyframes gira { to { transform: rotate(360deg); } }
-    .texto { color: #6b6b6b; font-size: 15px; font-weight: 600; letter-spacing: .3px; }
-    #abrir {
-      display: none; margin-top: 6px; padding: 13px 26px; border-radius: 12px;
-      background: #e50914; color: #fff; text-decoration: none; font-weight: 700; font-size: 15px;
-    }
+    /* =====================================================================
+     *  MODO EDICIÓN
+     * ===================================================================== */
+    body.editando .revelar { opacity: 1; transform: none; }
+    body.editando [contenteditable] { outline: 1.5px dashed rgba(128,128,128,.55); outline-offset: 4px; border-radius: 6px; cursor: text; min-width: 30px; }
+    body.editando [contenteditable]:hover { outline-color: var(--c1); }
+    body.editando [contenteditable]:focus { outline: 2px solid var(--c1); background: rgba(128,128,128,.08); }
+    body.editando .barra .pista { animation: none; width: 100%; justify-content: center; }
+    body.editando .barra .pista span + span { display: none; }
+    body.editando footer { padding-bottom: 150px; }
+    .boton-oculto { opacity: .4; outline: 1.5px dashed rgba(128,128,128,.7); }
+    body.editando [data-btn], body.editando [data-pbtn] { position: relative; cursor: pointer; }
+    body.editando [data-btn]::after, body.editando [data-pbtn]::after { content: '✏️'; position: absolute; top: -9px; right: -9px; width: 22px; height: 22px; border-radius: 50%; background: #fff; font-size: 11px; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.5); z-index: 3; }
+    .flotantes a.otro { background: var(--c1); color: var(--sobre-c1); }
+    .nav-links a { display: contents; }
+    .texto-crudo { white-space: pre-wrap; color: var(--suave); font-size: 16px; line-height: 1.7; display: block; }
+
+    .ed-seccion { position: relative; }
+    body.editando .ed-seccion { outline: 1px dashed rgba(128,128,128,.35); outline-offset: -10px; }
+    .ed-herr { position: absolute; top: 18px; right: 18px; z-index: 20; display: none; gap: 6px; align-items: center; padding: 6px; border-radius: 14px; background: rgba(15,15,22,.92); border: 1px solid var(--borde); backdrop-filter: blur(10px); }
+    body.editando .ed-herr { display: flex; }
+    .ed-herr .nombre { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--suave); padding: 0 8px; }
+    .ed-b { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--borde); background: rgba(255,255,255,.06); color: #fff; cursor: pointer; display: grid; place-items: center; font-size: 15px; transition: .2s; }
+    .ed-b:hover { background: var(--c1); border-color: var(--c1); }
+    .ed-b.peligro:hover { background: #c0392b; }
+    .oculto-ed { opacity: .35; filter: grayscale(.8); }
+    .oculto-ed::after { content: 'OCULTO'; position: absolute; top: 18px; left: 18px; font-size: 11px; font-weight: 800; letter-spacing: 1px; background: #444; color: #fff; padding: 5px 10px; border-radius: 8px; z-index: 5; }
+
+    .tarjeta.oculto-ed::after { top: auto; bottom: 12px; left: 50%; transform: translateX(-50%); }
+    .tarjeta .ed-herr { top: 10px; right: 10px; left: 10px; justify-content: space-between; padding: 4px; }
+    .tarjeta .ed-herr .ed-b { width: 30px; height: 30px; font-size: 13px; }
+    body.editando .tarjeta { padding-top: 58px; cursor: grab; }
+    body.editando .tarjeta .marco { cursor: pointer; position: relative; }
+    body.editando .tarjeta .marco::after { content: '📷 Cambiar'; position: absolute; inset: auto 0 -10px; margin: auto; width: max-content; font-size: 11px; font-weight: 700; color: #fff; background: #111; padding: 4px 9px; border-radius: 8px; }
+    body.editando .tarjeta .etiqueta { top: auto; bottom: auto; position: static; transform: none; display: inline-block; padding: 4px 12px; border-radius: 999px; margin-bottom: 10px; }
+    .tarjeta .etiqueta.vacia { background: var(--sup2); color: var(--suave); }
+    .tarjeta .etiqueta.vacia:empty::before { content: attr(data-vacio); }
+    .tarjeta .mensaje-ed { display: none; width: 100%; margin-top: 12px; font-size: 12.5px; color: var(--suave); text-align: left; }
+    body.editando .tarjeta .mensaje-ed { display: block; }
+    .tarjeta .mensaje-ed b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; color: #fff; }
+    .tarjeta.arrastrando { opacity: .4; }
+    .tarjeta.destino { box-shadow: 0 0 0 3px var(--c1); }
+    .agregar { border: 2px dashed rgba(128,128,128,.45); border-radius: var(--radio); min-height: 260px; display: grid; place-items: center; color: var(--suave); cursor: pointer; font-size: 17px; font-weight: 600; background: none; transition: .25s; width: 100%; }
+    .agregar:hover { border-color: var(--c1); color: #fff; }
+    .agregar.bajo { min-height: 90px; }
+    .bloque { position: relative; }
+    body.editando .bloque { padding-top: 66px; }
+    .video-ed { position: relative; padding: 66px 22px 22px; border-radius: 18px; background: var(--vidrio); border: 1px solid var(--borde); width: 100%; max-width: 540px; word-break: break-all; }
+
+    /* Barra de herramientas del editor */
+    .editor-barra { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 9500; display: none; align-items: center; gap: 6px; padding: 8px;
+      border-radius: 20px; background: rgba(14,14,20,.92); border: 1px solid var(--borde); backdrop-filter: blur(16px); box-shadow: 0 20px 50px -10px #000; max-width: calc(100% - 24px); overflow-x: auto; }
+    body.admin .editor-barra { display: flex; }
+    body.admin .flotantes { bottom: 96px; }
+    .editor-barra .estado { padding: 0 12px; font-size: 13px; font-weight: 700; white-space: nowrap; color: var(--suave); }
+    .editor-barra .estado.sucio { color: #ffb020; }
+    .editor-barra button { border: none; background: rgba(255,255,255,.07); color: #fff; padding: 10px 14px; border-radius: 13px; cursor: pointer; font-weight: 600; font-size: 14px; white-space: nowrap; transition: .2s; }
+    .editor-barra button:hover { background: rgba(255,255,255,.16); }
+    .editor-barra button.guardar { background: #16a34a; }
+    .editor-boton { width: 100%; max-width: 440px; border-radius: 24px; padding: 26px; background: #18181b; border: 1px solid var(--borde); box-shadow: 0 40px 80px -20px #000; max-height: 92vh; overflow-y: auto; }
+    .editor-boton h3 { margin: 0 0 4px; font-size: 21px; }
+    .editor-boton .nota { color: var(--suave); font-size: 13px; margin: 0 0 6px; }
+    .editor-boton label { display: block; font-size: 13px; color: var(--suave); margin: 14px 0 6px; }
+    .editor-boton .tipos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .editor-boton .tipos button { padding: 10px 6px; border-radius: 12px; border: 1px solid var(--borde); background: rgba(255,255,255,.05); color: #fff; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .editor-boton .tipos button.sel { background: var(--c1); border-color: var(--c1); color: var(--sobre-c1); }
+    .editor-boton .fila { display: flex; gap: 8px; margin-top: 20px; }
+    .editor-boton .fila .btn { flex: 1; }
+    .editor-boton .btn-vidrio, .login .btn-vidrio { background: #27272a; color: #f4f4f5; border-color: #3f3f46; }
+    .editor-barra button.activo { background: var(--c1); }
+
+    /* Panel lateral */
+    .panel { position: fixed; top: 0; right: 0; height: 100%; width: 420px; max-width: 100%; z-index: 9600; background: #0f0f16; border-left: 1px solid var(--borde);
+      transform: translateX(105%); transition: transform .35s cubic-bezier(.2,.8,.2,1); display: flex; flex-direction: column; box-shadow: -30px 0 60px -20px #000; }
+    .panel.abierto { transform: none; }
+    .panel header { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--borde); }
+    .panel header h3 { margin: 0; font-size: 19px; }
+    .panel .cuerpo { padding: 10px 20px 30px; overflow-y: auto; flex: 1; }
+    .panel h4 { margin: 22px 0 6px; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--c1); }
+    .panel label { display: block; font-size: 13px; color: var(--suave); margin: 12px 0 5px; }
+    .campo-ed { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--borde); background: rgba(255,255,255,.05); color: #fff; font-family: inherit; font-size: 15px; }
+    textarea.campo-ed { min-height: 84px; resize: vertical; }
+    select.campo-ed option { background: #15151d; }
+    .fila-color { display: flex; gap: 8px; }
+    .fila-color input[type=color] { width: 52px; height: 44px; border: none; background: none; padding: 0; cursor: pointer; }
+    .temas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .tema { background: #222225; border: 2px solid transparent; border-radius: 16px; padding: 8px; cursor: pointer; text-align: left; transition: .2s; font-family: inherit; }
+    .tema:hover { border-color: #52525b; }
+    .tema.sel { border-color: #16a34a; }
+    .tema .muestra { position: relative; height: 104px; border-radius: 10px; overflow: hidden; border: 1px solid #3f3f46; }
+    .tema .barra-m { position: absolute; top: 0; left: 0; right: 0; height: 8px; }
+    .tema .titulo-m { position: absolute; top: 18px; left: 10px; width: 55%; height: 9px; border-radius: 4px; }
+    .tema .linea-m { position: absolute; top: 34px; left: 10px; width: 40%; height: 6px; border-radius: 3px; }
+    .tema .tarjetas-m { position: absolute; left: 10px; right: 10px; bottom: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .tema .tarjetas-m i { height: 42px; border-radius: 6px; position: relative; }
+    .tema .tarjetas-m b { position: absolute; left: 6px; right: 6px; bottom: 6px; height: 7px; border-radius: 3px; }
+    .tema .nombre-m { display: block; font-size: 13px; font-weight: 600; margin: 8px 4px 2px; }
+    .galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin-top: 14px; }
+    .galeria .img { border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid var(--borde); padding: 7px; text-align: center; cursor: pointer; transition: .2s; }
+    .galeria .img:hover { border-color: var(--c1); }
+    .galeria .img .m { background: #fff; border-radius: 10px; height: 84px; display: grid; place-items: center; padding: 8px; }
+    .galeria .img .m img { max-height: 70px; object-fit: contain; }
+    .galeria .img small { display: block; font-size: 11px; margin-top: 6px; color: var(--suave); word-break: break-all; }
+    .galeria .img .bts { display: flex; gap: 4px; justify-content: center; margin-top: 6px; }
+    .zona-subir { display: block; border: 2px dashed rgba(255,255,255,.2); border-radius: 16px; padding: 22px; text-align: center; color: var(--suave); cursor: pointer; margin-top: 10px; transition: .2s; }
+    .zona-subir:hover, .zona-subir.encima { border-color: var(--c1); color: #fff; }
+    .zona-subir input { display: none; }
+
+    /* Login */
+    .login { width: 100%; max-width: 380px; border-radius: 28px; padding: 32px 28px; background: #18181b; border: 1px solid var(--borde); box-shadow: 0 40px 80px -20px #000; }
+    .login h2 { margin: 0 0 4px; text-align: center; font-size: 26px; font-weight: 800; }
+    .login p { margin: 0 0 18px; text-align: center; color: var(--suave); }
+    .login .btn { width: 100%; margin-top: 18px; }
+    .login .error { color: #ff6b6b; text-align: center; min-height: 20px; margin-top: 10px; font-size: 14px; }
+    .login .volver { display: block; margin: 12px auto 0; background: none; border: none; color: var(--suave); cursor: pointer; text-decoration: underline; }
+
+    /* Compra en línea (Bold) */
+    .compra-precio { font-size: 34px; font-weight: 800; color: var(--c1); margin: -4px 0 12px; }
+    .compra-campo { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--borde); background: var(--sup); color: var(--txt); font-family: inherit; font-size: 18px; text-align: center; letter-spacing: 1px; margin-bottom: 8px; outline: none; transition: border-color .2s; }
+    .compra-campo:focus { border-color: var(--c1); }
+    .compra-error { color: #c0392b; font-size: 14px; min-height: 18px; margin-bottom: 10px; }
+    .compra-nota { font-size: 13px !important; margin: 8px 0 0 !important; }
+    .compra-datos { text-align: left; background: var(--sup); border: 1px solid var(--borde); border-radius: 14px; padding: 6px 16px; margin: 0 0 16px; }
+    .compra-datos div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--borde); }
+    .compra-datos div:last-child { border-bottom: none; }
+    .compra-datos span { color: var(--suave); font-size: 14px; }
+    .compra-datos b { font-size: 15px; word-break: break-all; text-align: right; }
+    .compra .girador { border-color: var(--borde); border-top-color: var(--c1); }
+
+    #toast { position: fixed; left: 50%; top: 20px; transform: translateX(-50%); z-index: 9900; padding: 13px 20px; border-radius: 14px; background: #222; color: #fff; font-weight: 600; display: none; box-shadow: 0 10px 30px -8px #000; max-width: 92%; text-align: center; }
+    #toast.ok { background: #13a35f; }
+    #toast.error { background: #c0392b; }
+    #cargando { position: fixed; inset: 0; z-index: 9800; background: rgba(0,0,0,.55); display: none; place-items: center; font-size: 18px; font-weight: 700; }
+    #cargando.visible { display: grid; }
+    .girador { width: 46px; height: 46px; border-radius: 50%; border: 4px solid rgba(255,255,255,.2); border-top-color: var(--c1); animation: girar .8s linear infinite; margin: 0 auto 12px; }
   </style>
 </head>
-
 <body>
-  <div id="carga">
-    <div class="logo-n">N</div>
-    <div class="girador" id="girador"></div>
-    <div class="texto" id="textoCarga">Cargando NEFTSTREAM...</div>
-    <a id="abrir" target="_top" rel="noopener">Abrir la tienda</a>
+
+  <!-- Pantalla de carga: se ve apenas llega la página y se quita cuando todo está listo -->
+  <div id="cargaInicial" style="position:fixed;inset:0;z-index:99999;background:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .4s ease;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;">
+    <div style="width:58px;height:58px;border-radius:16px;background:#e50914;color:#fff;display:grid;place-items:center;font-weight:800;font-size:26px;">N</div>
+    <div style="width:42px;height:42px;border-radius:50%;border:4px solid #eeeeee;border-top-color:#e50914;animation:cargaGira .8s linear infinite;"></div>
+    <div style="color:#6b6b6b;font-size:15px;font-weight:600;letter-spacing:.3px;">Cargando NEFTSTREAM...</div>
+    <style>@keyframes cargaGira { to { transform: rotate(360deg); } }</style>
   </div>
 
-  <script>
-    (function () {
-      // Link de la tienda (Apps Script). Si cambia la implementación, cámbielo solo aquí.
-      var TIENDA = 'https://script.google.com/macros/s/AKfycbyUU7wWuptChhJBDxFWE0SnczqBv5di3jHfvU8IiZdhMLsbFUxk-fs8jQrO33vPmT57Bw/exec';
+  <div class="luces"><span></span><span></span><span></span></div>
+  <div class="envoltura" id="pagina"></div>
 
-      // Pasa los datos del enlace (por ejemplo ?admin=1) a la tienda
-      var url = TIENDA + (location.search || '');
-      var abrir = document.getElementById('abrir');
-      abrir.href = url;
+  <!-- Barra del editor (solo administrador) -->
+  <div class="editor-barra" id="editorBarra">
+    <span class="estado" id="edEstado">✏️ Modo edición</span>
+    <button id="edModo" class="activo" onclick="ED.alternarModo()">✏️ Editar</button>
+    <button onclick="ED.abrirPanel('temas')">🎨 Temas</button>
+    <button onclick="ED.abrirPanel('ajustes')">⚙️ Ajustes</button>
+    <button onclick="ED.abrirPanel('imagenes')">🖼️ Imágenes</button>
+    <button onclick="ED.verAviso()">📢 Ver aviso</button>
+    <button onclick="ED.verBendicion()">🙏 Ver bendición</button>
+    <button class="guardar" onclick="ED.guardar()">💾 Guardar</button>
+    <button onclick="ED.salir()">⎋ Salir</button>
+  </div>
 
-      // Navegadores internos de redes sociales: no cargan Google dentro de un marco.
-      // Ahí se abre la tienda directamente.
-      var ua = navigator.userAgent || '';
-      var enRedSocial = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|FB4A|Messenger|musical_ly|TikTok|BytedanceWebview|Snapchat|Line\//i.test(ua);
+  <!-- Panel lateral del editor -->
+  <aside class="panel" id="panel">
+    <header><h3 id="panelTitulo">Ajustes</h3><button class="ed-b" onclick="ED.cerrarPanel()">✕</button></header>
+    <div class="cuerpo" id="panelCuerpo"></div>
+  </aside>
 
-      if (enRedSocial) {
-        document.getElementById('textoCarga').textContent = 'Abriendo NEFTSTREAM...';
-        location.replace(url);
-        // Por si la red social bloquea el cambio de página
-        setTimeout(mostrarBoton, 6000);
+  <div id="toast"></div>
+  <div id="cargando"><div><div class="girador"></div>Procesando...</div></div>
+
+<script>
+/* =====================================================================
+ *  DATOS (los pone el servidor al abrir la página)
+ * ===================================================================== */
+/* ---------------------------------------------------------------------
+ *  SERVIDOR DE DATOS (Apps Script, invisible para el cliente).
+ *  La página vive en GitHub y solo le pide los datos a este enlace.
+ *  Si cambia la implementación, cambie el enlace solo aquí.
+ * --------------------------------------------------------------------- */
+var API = 'https://script.google.com/macros/s/AKfycbyUU7wWuptChhJBDxFWE0SnczqBv5di3jHfvU8IiZdhMLsbFUxk-fs8jQrO33vPmT57Bw/exec';
+
+function llamarApi(params) {
+  var q = Object.keys(params).map(function (k) {
+    return encodeURIComponent(k) + '=' + encodeURIComponent(params[k] == null ? '' : params[k]);
+  }).join('&');
+  return fetch(API + '?' + q, { method: 'GET', redirect: 'follow', cache: 'no-store' })
+    .then(function (r) { return r.json(); });
+}
+
+/* =====================================================================
+ *  UTILIDADES
+ * ===================================================================== */
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function si(v) { return String(v || '').trim().toUpperCase() === 'SI'; }
+function leerSS(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+function guardarSS(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} }
+function formatoPrecio(v) {
+  var s = String(v == null ? '' : v).trim();
+  if (/^\d+$/.test(s)) return '$' + s.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return s;
+}
+function toast(msg, tipo) {
+  var t = $('toast');
+  t.textContent = msg; t.className = tipo || ''; t.style.display = 'block';
+  clearTimeout(t._t); t._t = setTimeout(function () { t.style.display = 'none'; }, 3200);
+}
+function cargando(v) { $('cargando').classList.toggle('visible', !!v); }
+
+var ICO = {
+  wa: '<svg viewBox="0 0 32 32" fill="#fff"><path d="M16.04 3C8.86 3 3.03 8.82 3.03 16c0 2.3.6 4.55 1.75 6.53L3 29l6.64-1.74A12.94 12.94 0 0 0 16.04 29C23.2 29 29 23.18 29 16S23.2 3 16.04 3zm0 23.66c-2 0-3.95-.54-5.66-1.55l-.4-.24-3.94 1.03 1.05-3.84-.26-.4a10.62 10.62 0 0 1-1.63-5.66c0-5.88 4.79-10.66 10.68-10.66 5.88 0 10.66 4.78 10.66 10.66 0 5.89-4.78 10.66-10.5 10.66zm5.85-7.98c-.32-.16-1.89-.93-2.18-1.04-.3-.1-.5-.16-.72.16-.21.32-.82 1.04-1.01 1.25-.18.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.9-1.78-2.22-.18-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.18.21-.32.32-.53.1-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66 0 1.57 1.14 3.09 1.3 3.3.16.21 2.25 3.43 5.44 4.81.76.33 1.35.52 1.81.67.76.24 1.45.21 2 .13.61-.09 1.89-.77 2.15-1.52.27-.74.27-1.38.19-1.52-.08-.13-.29-.21-.61-.37z"/></svg>',
+  ig: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 0 1-1.38-.9 3.72 3.72 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16M12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.31-1.46.72-2.12 1.38A5.88 5.88 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.12a5.88 5.88 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.88 5.88 0 0 0 2.12-1.38 5.88 5.88 0 0 0 1.38-2.12c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.88 5.88 0 0 0-1.38-2.12A5.88 5.88 0 0 0 19.86.63C19.1.33 18.22.13 16.95.07 15.67.01 15.26 0 12 0zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88z"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>'
+};
+
+/* =====================================================================
+ *  MODELO
+ *  M = { cfg:{}, productos:[], nosotros:[], videos:[] }
+ * ===================================================================== */
+var M = null;
+var EDITAR = false;   // true = la página está en modo edición
+
+function modeloDesdePublico(d) {
+  return {
+    cfg: d.config || {},
+    productos: (d.productos || []).map(function (p) { return { activo: true, nombre: p.nombre, precio: p.precio, img: p.imagen, mensaje: p.mensaje, etiqueta: p.etiqueta || '', enlace: p.enlace || '', venta: !!p.venta }; }),
+    nosotros: (d.nosotros || []).map(function (s) { return { activo: true, titulo: s.titulo, texto: s.texto, tipo: s.tipo }; }),
+    videos: (d.videos || []).map(function (u) { return { activo: true, url: u }; })
+  };
+}
+
+var SECCIONES_TODAS = ['productos', 'nosotros', 'videos', 'contacto'];
+var NOMBRES_SECCION = { productos: 'Productos', nosotros: 'Nosotros', videos: 'Videos', contacto: 'Contacto' };
+function seccionesVisibles() {
+  var s = String(M.cfg.SECCIONES || SECCIONES_TODAS.join(',')).split(',').map(function (x) { return x.trim().toLowerCase(); })
+    .filter(function (x) { return SECCIONES_TODAS.indexOf(x) >= 0; });
+  return s.filter(function (x, i) { return s.indexOf(x) === i; });
+}
+function seccionesEnOrden() {
+  var v = seccionesVisibles();
+  if (!EDITAR) return v;
+  return v.concat(SECCIONES_TODAS.filter(function (x) { return v.indexOf(x) < 0; }));
+}
+
+/* ---------------- enlaces ---------------- */
+function numeroWA() { return String(M.cfg.WHATSAPP_NUMERO || '').replace(/\D/g, ''); }
+function urlWA(texto) { return 'https://wa.me/' + numeroWA() + (texto ? '?text=' + encodeURIComponent(texto) : ''); }
+function urlIG() { return 'https://www.instagram.com/' + encodeURIComponent(M.cfg.INSTAGRAM_USUARIO || '') + '/'; }
+function urlIGDM() { return 'https://ig.me/m/' + encodeURIComponent(M.cfg.INSTAGRAM_USUARIO || ''); }
+
+/* ---------------- botones editables ("Texto|destino") ---------------- */
+function leerBoton(clave) {
+  var v = String(M.cfg[clave] == null ? '' : M.cfg[clave]), k = v.indexOf('|');
+  return k < 0 ? { texto: v, destino: '' } : { texto: v.slice(0, k), destino: v.slice(k + 1) };
+}
+/** Convierte un destino en enlace real. */
+function enlace(destino, mensaje) {
+  var d = String(destino || '').trim();
+  if (!d || d === 'whatsapp') return { tipo: 'wa', href: urlWA(mensaje || '') };
+  if (d.indexOf('whatsapp:') === 0) return { tipo: 'wa', href: urlWA(d.slice(9)) };
+  if (d === 'instagram') return { tipo: 'ig', href: urlIG() };
+  if (d === 'instagram-dm') return { tipo: 'ig', href: urlIGDM() };
+  if (d.charAt(0) === '#') return { tipo: 'sec', seccion: d.slice(1) };
+  if (/^mailto:/i.test(d)) return { tipo: 'mail', href: d };
+  if (/^[\w.+-]+@[\w-]+\.[\w.]+$/.test(d)) return { tipo: 'mail', href: 'mailto:' + d };
+  if (/^https?:\/\//i.test(d)) return { tipo: 'url', href: d };
+  return { tipo: 'url', href: 'https://' + d };
+}
+var CLASE_TIPO = { wa: 'btn-wa', ig: 'btn-ig', mail: 'btn-vidrio', sec: 'btn-principal', url: 'btn-principal' };
+function icono(tipo) { return tipo === 'wa' ? ICO.wa : tipo === 'ig' ? ICO.ig : tipo === 'mail' ? ICO.mail : ''; }
+/** Pinta un botón de configuración. extra: clases adicionales. */
+function BTN(clave, extra, soloIcono) {
+  var b = leerBoton(clave), l = enlace(b.destino);
+  var vacio = !String(b.texto).trim();
+  if (vacio && !EDITAR) return '';
+  var cls = 'btn ' + CLASE_TIPO[l.tipo] + (extra ? ' ' + extra : '') + (vacio ? ' boton-oculto' : '');
+  var texto = vacio ? '＋ botón oculto' : b.texto;
+  var contenido = icono(l.tipo) + (soloIcono ? '' : '<span>' + esc(texto) + '</span>') + (l.tipo === 'sec' ? ' →' : '');
+  var attrs = ' data-btn="' + clave + '" title="' + esc(texto) + '"';
+  if (l.tipo === 'sec') return '<button class="' + cls + '"' + attrs + ' onclick="irA(\'' + esc(l.seccion) + '\')">' + contenido + '</button>';
+  return '<a class="' + cls + '"' + attrs + ' href="' + esc(l.href) + '"' + (l.tipo === 'mail' ? '' : ' target="_blank" rel="noopener"') + '>' + contenido + '</a>';
+}
+
+/* =====================================================================
+ *  PINTAR LA PÁGINA
+ * ===================================================================== */
+/** Texto de configuración (editable en modo edición). */
+function T(clave, etiqueta, clase) {
+  etiqueta = etiqueta || 'span';
+  return '<' + etiqueta + (clase ? ' class="' + clase + '"' : '') + ' data-cfg="' + clave + '"' + (EDITAR ? ' contenteditable="true"' : '') + '>' +
+    esc(M.cfg[clave] || '') + '</' + etiqueta + '>';
+}
+function CE() { return EDITAR ? ' contenteditable="true"' : ''; }
+
+function herramientasSeccion(id, pos, total, visible) {
+  return '<div class="ed-herr"><span class="nombre">' + NOMBRES_SECCION[id] + '</span>' +
+    '<button class="ed-b" title="Subir sección" onclick="ED.moverSeccion(\'' + id + '\',-1)">▲</button>' +
+    '<button class="ed-b" title="Bajar sección" onclick="ED.moverSeccion(\'' + id + '\',1)">▼</button>' +
+    '<button class="ed-b" title="' + (visible ? 'Ocultar' : 'Mostrar') + ' sección" onclick="ED.alternarSeccion(\'' + id + '\')">' + (visible ? '👁' : '🚫') + '</button></div>';
+}
+
+function pintarBarra() {
+  if (!si(M.cfg.BARRA_ACTIVA) && !EDITAR) return '';
+  var txt = T('BARRA_TEXTO');
+  var oculto = !si(M.cfg.BARRA_ACTIVA);
+  return '<div class="barra ed-seccion' + (oculto ? ' oculto-ed' : '') + '"><div class="pista"><span>' + txt + '</span><span>' + esc(M.cfg.BARRA_TEXTO) + '</span>' +
+    '<span>' + esc(M.cfg.BARRA_TEXTO) + '</span><span>' + esc(M.cfg.BARRA_TEXTO) + '</span></div>' +
+    (EDITAR ? '<div class="ed-herr" style="top:4px;right:8px;"><button class="ed-b" title="Mostrar/ocultar barra" onclick="ED.alternarCfg(\'BARRA_ACTIVA\')">' + (oculto ? '🚫' : '👁') + '</button></div>' : '') +
+    '</div>';
+}
+
+function pintarNav() {
+  var links = ['NAV_1', 'NAV_2', 'NAV_3'].map(function (k) {
+    var b = leerBoton(k), l = enlace(b.destino), vacio = !String(b.texto).trim();
+    if (vacio && !EDITAR) return '';
+    var t = esc(vacio ? '＋ enlace' : b.texto), cls = vacio ? ' class="boton-oculto"' : '';
+    if (l.tipo === 'sec') return '<button' + cls + ' data-btn="' + k + '" onclick="irA(\'' + esc(l.seccion) + '\')">' + t + '</button>';
+    return '<a' + cls + ' data-btn="' + k + '" href="' + esc(l.href) + '" target="_blank" rel="noopener"><button tabindex="-1">' + t + '</button></a>';
+  }).join('');
+  var cta = BTN('BTN_NAV_WA', 'btn-peq') + BTN('BTN_NAV_IG', 'btn-peq');
+  return '<nav class="nav"><div class="contenedor">' +
+    '<div class="logo">' + T('LOGO_LETRA', 'i') + T('NOMBRE_SITIO') + '</div>' +
+    '<div class="nav-links">' + links + '</div>' +
+    '<div class="nav-cta">' + cta + '</div></div></nav>';
+}
+
+function pintarHero() {
+  var cifras = String(M.cfg.HERO_DATOS || '').split(';').filter(function (x) { return x.trim(); }).map(function (x, i) {
+    var p = x.split('|');
+    return '<div class="cifra"><b data-cifra="' + i + '" data-f="v"' + CE() + '>' + esc((p[0] || '').trim()) + '</b>' +
+      '<small data-cifra="' + i + '" data-f="t"' + CE() + '>' + esc((p[1] || '').trim()) + '</small></div>';
+  }).join('');
+
+  var logos = M.productos.filter(function (p) { return p.activo && p.img; }).map(function (p) { return p.img; })
+    .filter(function (u, i, a) { return a.indexOf(u) === i; }).slice(0, 6);
+  var posiciones = [[2, 40], [14, 6], [44, -2], [80, 12], [86, 50], [60, 84], [16, 78]];
+  var chips = logos.map(function (u, i) {
+    var p = posiciones[i % posiciones.length];
+    return '<div class="chip" style="left:calc(' + p[0] + '% - ' + (p[0] > 50 ? 30 : 10) + 'px);top:calc(' + p[1] + '% - 10px);animation-delay:' + (-i * 0.9) + 's"><img src="' + esc(u) + '" alt=""></div>';
+  }).join('');
+
+  var botones = BTN('BTN_HERO_1') + BTN('BTN_HERO_WA') + BTN('BTN_HERO_IG');
+
+  return '<section class="hero" id="inicio"><div class="contenedor">' +
+    '<div class="revelar">' +
+      '<span class="pildora">' + T('HERO_ETIQUETA') + '</span>' + pintarFraseDios() +
+      '<h1>' + T('INICIO_TITULO', 'span', 'degradado') + '</h1>' +
+      T('INICIO_SUBTITULO', 'p', 'sub') +
+      '<div class="acciones">' + botones + '</div>' +
+      (cifras ? '<div class="cifras">' + cifras + '</div>' : '') +
+    '</div>' +
+    '<div class="orbita revelar"><div class="anillo"></div><div class="centro">' + esc(M.cfg.NOMBRE_SITIO || 'NEFTSTREAM') + '</div>' + chips + '</div>' +
+  '</div></section>';
+}
+
+function pintarFraseDios() {
+  var activa = si(M.cfg.HERO_DIOS_ACTIVO);
+  if (!activa && !EDITAR) return '';
+  return '<div class="dios' + (activa ? '' : ' oculto-ed') + '">' + T('HERO_DIOS_TEXTO') +
+    (EDITAR ? '<span class="ed-herr" style="position:static;display:inline-flex;margin-left:auto;padding:3px;"><button class="ed-b" style="width:28px;height:28px;font-size:12px" title="Mostrar/ocultar frase" onclick="ED.alternarCfg(\'HERO_DIOS_ACTIVO\')">' + (activa ? '👁' : '🚫') + '</button></span>' : '') +
+    '</div>';
+}
+
+function pintarProductos() {
+  var lista = M.productos.map(function (p, i) { return { p: p, i: i }; }).filter(function (x) { return EDITAR || x.p.activo; });
+  var tarjetas = lista.map(function (x) {
+    var p = x.p, i = x.i, botones = '';
+    var textoBoton = esc(M.cfg.BOTON_COMPRAR_TEXTO || 'Comprar Ahora');
+    var l = enlace(p.enlace, p.mensaje);
+    if (!EDITAR && p.venta) botones = '<button class="btn btn-principal" onclick="COMPRA.abrir(' + i + ')"><span>' + textoBoton + '</span></button>';
+    else if (l.tipo === 'sec') botones = '<button class="btn btn-principal" data-pbtn="' + i + '" onclick="irA(\'' + esc(l.seccion) + '\')">' + textoBoton + '</button>';
+    else botones = '<a class="btn btn-principal" data-pbtn="' + i + '" href="' + esc(l.href) + '" target="_blank" rel="noopener">' + icono(l.tipo) + '<span>' + textoBoton + '</span></a>';
+    botones += BTN('BTN_PROD_IG', 'solo-icono', true);
+    var etiqueta = '';
+    if (EDITAR) etiqueta = '<span class="etiqueta' + (p.etiqueta ? '' : ' vacia') + '" data-p="' + i + '" data-f="etiqueta" contenteditable="true" data-vacio="+ etiqueta">' + esc(p.etiqueta) + '</span>';
+    else if (p.etiqueta) etiqueta = '<span class="etiqueta">' + esc(p.etiqueta) + '</span>';
+
+    return '<article class="tarjeta revelar' + (p.activo ? '' : ' oculto-ed') + '" data-idx="' + i + '"' + (EDITAR ? ' draggable="true"' : '') + '>' +
+      (EDITAR ? '<div class="ed-herr">' +
+        '<span><button class="ed-b" title="Mover a la izquierda" onclick="ED.moverProducto(' + i + ',-1)">◀</button></span>' +
+        '<span style="display:flex;gap:4px;">' +
+          '<button class="ed-b" title="' + (p.activo ? 'Ocultar' : 'Mostrar') + '" onclick="ED.alternarProducto(' + i + ')">' + (p.activo ? '👁' : '🚫') + '</button>' +
+          '<button class="ed-b" title="Duplicar" onclick="ED.duplicarProducto(' + i + ')">⧉</button>' +
+          '<button class="ed-b peligro" title="Eliminar" onclick="ED.borrarProducto(' + i + ')">🗑</button>' +
+        '</span>' +
+        '<span><button class="ed-b" title="Mover a la derecha" onclick="ED.moverProducto(' + i + ',1)">▶</button></span></div>' : '') +
+      etiqueta +
+      '<div class="marco"' + (EDITAR ? ' onclick="ED.elegirImagen(' + i + ')"' : '') + '>' + (p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.nombre) + '" loading="lazy">' : (EDITAR ? '<span style="color:#999">Sin imagen</span>' : '')) + '</div>' +
+      '<h3 data-p="' + i + '" data-f="nombre"' + CE() + '>' + esc(p.nombre) + '</h3>' +
+      '<div class="precio degradado" data-p="' + i + '" data-f="precio"' + CE() + '>' + esc(formatoPrecio(p.precio)) + '</div>' +
+      '<div class="acciones">' + botones + '</div>' +
+      '<div class="mensaje-ed"><b>✉ Mensaje al comprar</b><span data-p="' + i + '" data-f="mensaje"' + CE() + '>' + esc(p.mensaje) + '</span></div>' +
+    '</article>';
+  }).join('');
+  if (EDITAR) tarjetas += '<button class="agregar" onclick="ED.agregarProducto()">＋ Agregar producto</button>';
+  return '<div class="cabecera revelar">' + T('PRODUCTOS_TITULO', 'h2') + T('PRODUCTOS_SUBTITULO', 'p') + '</div>' +
+    '<div class="grid-productos" id="gridProductos">' + (tarjetas || '<p style="text-align:center;color:var(--suave)">Pronto tendremos productos disponibles.</p>') + '</div>';
+}
+
+function pintarNosotros() {
+  var bloques = M.nosotros.map(function (s, i) { return { s: s, i: i }; }).filter(function (x) { return EDITAR || x.s.activo; }).map(function (x) {
+    var s = x.s, i = x.i, cuerpo;
+    if (EDITAR) {
+      cuerpo = '<span class="texto-crudo" data-n="' + i + '" data-f="texto" contenteditable="true">' + esc(s.texto) + '</span>' +
+        '<p style="font-size:12.5px;margin-top:10px;opacity:.7">' + (s.tipo === 'LISTA' ? 'Tipo LISTA: cada línea es una ventaja. Lo que va antes de ":" es el título.' : 'Tipo PÁRRAFO: cada línea es un párrafo.') + '</p>';
+    } else {
+      var lineas = String(s.texto || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+      if (s.tipo === 'LISTA') {
+        cuerpo = '<div class="ventajas">' + lineas.map(function (l, k) {
+          var c = l.indexOf(':');
+          var tit = c > 0 ? l.slice(0, c) : l, des = c > 0 ? l.slice(c + 1).trim() : '';
+          return '<div class="ventaja"><div class="ico">' + (k + 1) + '</div><div><b>' + esc(tit) + '</b>' + (des ? '<span>' + esc(des) + '</span>' : '') + '</div></div>';
+        }).join('') + '</div>';
+      } else {
+        cuerpo = lineas.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('');
+      }
+    }
+    return '<div class="bloque revelar' + (s.activo ? '' : ' oculto-ed') + '">' +
+      (EDITAR ? '<div class="ed-herr" style="top:14px;right:14px;">' +
+        '<button class="ed-b" title="Cambiar tipo" onclick="ED.tipoBloque(' + i + ')" style="width:auto;padding:0 10px;font-size:12px;">' + (s.tipo === 'LISTA' ? 'LISTA' : 'PÁRRAFO') + '</button>' +
+        '<button class="ed-b" onclick="ED.moverBloque(' + i + ',-1)">▲</button><button class="ed-b" onclick="ED.moverBloque(' + i + ',1)">▼</button>' +
+        '<button class="ed-b" onclick="ED.alternarBloque(' + i + ')">' + (s.activo ? '👁' : '🚫') + '</button>' +
+        '<button class="ed-b peligro" onclick="ED.borrarBloque(' + i + ')">🗑</button></div>' : '') +
+      '<h3 data-n="' + i + '" data-f="titulo"' + CE() + '>' + esc(s.titulo) + '</h3>' + cuerpo + '</div>';
+  });
+  var html = '<div class="cabecera revelar"><span class="pildora">' + T('NOSOTROS_TITULO') + '</span></div>';
+  html += '<div class="bloques">' + bloques.join('') + (EDITAR ? '<button class="agregar bajo" onclick="ED.agregarBloque()">＋ Agregar bloque</button>' : '') + '</div>';
+  return html;
+}
+
+function pintarVideos() {
+  var lista = M.videos.map(function (v, i) { return { v: v, i: i }; }).filter(function (x) { return EDITAR || x.v.activo; });
+  var items = lista.map(function (x) {
+    var v = x.v, i = x.i;
+    if (EDITAR) {
+      return '<div class="video-ed' + (v.activo ? '' : ' oculto-ed') + '">' +
+        '<div class="ed-herr" style="top:12px;right:12px;"><button class="ed-b" onclick="ED.moverVideo(' + i + ',-1)">◀</button><button class="ed-b" onclick="ED.moverVideo(' + i + ',1)">▶</button>' +
+        '<button class="ed-b" onclick="ED.alternarVideo(' + i + ')">' + (v.activo ? '👁' : '🚫') + '</button><button class="ed-b peligro" onclick="ED.borrarVideo(' + i + ')">🗑</button></div>' +
+        '<small style="color:var(--suave)">Enlace del reel de Instagram:</small><div data-v="' + i + '" data-f="url" contenteditable="true" style="margin-top:6px;">' + esc(v.url) + '</div></div>';
+    }
+    return '<blockquote class="instagram-media" data-instgrm-permalink="' + esc(v.url) + '" data-instgrm-version="14" style="background:#fff;border:0;margin:0;max-width:400px;width:100%;"></blockquote>';
+  }).join('');
+  if (EDITAR) items += '<button class="agregar bajo" style="max-width:540px" onclick="ED.agregarVideo()">＋ Agregar video</button>';
+  return '<div class="cabecera revelar">' + T('VIDEOS_TITULO', 'h2') + '</div><div class="grid-videos">' + items + '</div>';
+}
+
+function pintarContacto() {
+  var b = BTN('BTN_CONTACTO_WA') + BTN('BTN_CONTACTO_IG') + BTN('BTN_CONTACTO_EMAIL');
+  return '<div class="contacto revelar"><span class="pildora">' + T('CONTACTO_TITULO') + '</span>' +
+    T('CONTACTO_SUBTITULO', 'h2') + T('CONTACTO_TEXTO', 'p') + '<div class="acciones">' + b + '</div></div>';
+}
+
+function pintarPie() {
+  var partes = [];
+  if (M.cfg.EMAIL) partes.push('<a href="mailto:' + esc(M.cfg.EMAIL) + '">' + esc(M.cfg.EMAIL) + '</a>');
+  if (numeroWA()) partes.push('<a href="' + esc(urlWA('')) + '" target="_blank" rel="noopener">WhatsApp +' + esc(numeroWA()) + '</a>');
+  if (M.cfg.INSTAGRAM_USUARIO) partes.push('<a href="' + esc(urlIG()) + '" target="_blank" rel="noopener">@' + esc(M.cfg.INSTAGRAM_USUARIO) + '</a>');
+  return '<footer><div class="contenedor"><div class="logo"><i>' + esc(M.cfg.LOGO_LETRA || '') + '</i>' + esc(M.cfg.NOMBRE_SITIO || '') + '</div>' +
+    '<p>' + partes.join(' · ') + '</p>' + T('PIE_TEXTO', 'p') +
+    '<p>© ' + new Date().getFullYear() + ' ' + esc(M.cfg.NOMBRE_SITIO || 'NEFTSTREAM') + '</p>' +
+    (document.body.classList.contains('admin') ? '' : '<button class="link-admin" onclick="ED.abrirLogin()">🔒 Admin</button>') + '</div></footer>';
+}
+
+function pintarFlotantes() {
+  var h = '<div class="flotantes">';
+  if (M.cfg.BURBUJA_TEXTO || EDITAR) h += T('BURBUJA_TEXTO', 'div', 'burbuja');
+  ['BTN_FLOT_WA', 'BTN_FLOT_IG'].forEach(function (k) {
+    var b = leerBoton(k), l = enlace(b.destino), vacio = !String(b.texto).trim();
+    if (vacio && !EDITAR) return;
+    var cls = (l.tipo === 'wa' ? 'wa' : l.tipo === 'ig' ? 'ig' : 'otro') + (vacio ? ' boton-oculto' : '');
+    var ico = icono(l.tipo) || '<b style="font-size:22px">↗</b>';
+    if (l.tipo === 'sec') h += '<a class="' + cls + '" data-btn="' + k + '" href="javascript:void(0)" onclick="irA(\'' + esc(l.seccion) + '\')" title="' + esc(b.texto) + '">' + ico + '</a>';
+    else h += '<a class="' + cls + '" data-btn="' + k + '" href="' + esc(l.href) + '" target="_blank" rel="noopener" title="' + esc(b.texto) + '">' + ico + '</a>';
+  });
+  return h + '</div>';
+}
+
+/** Tema CLARO u OSCURO + un solo color principal. El texto encima del color se elige solo (blanco o negro). */
+function aplicarColores() {
+  var r = document.documentElement.style, c = String(M.cfg.COLOR_PRINCIPAL || '#e50914').trim();
+  r.setProperty('--c1', c);
+  var m = /^#?([0-9a-f]{6})$/i.exec(c), claro = false;
+  if (m) {
+    var n = parseInt(m[1], 16), R = n >> 16 & 255, G = n >> 8 & 255, B = n & 255;
+    claro = (0.299 * R + 0.587 * G + 0.114 * B) > 170;
+  }
+  r.setProperty('--sobre-c1', claro ? '#111111' : '#ffffff');
+  document.body.classList.toggle('tema-oscuro', String(M.cfg.TEMA || '').toUpperCase() === 'OSCURO');
+}
+
+function pintar() {
+  if (!M) return;
+  aplicarColores();
+  document.body.classList.toggle('editando', EDITAR);
+  var orden = seccionesEnOrden(), visibles = seccionesVisibles();
+  var html = pintarBarra() + pintarNav() + pintarHero();
+  orden.forEach(function (id, k) {
+    var visible = visibles.indexOf(id) >= 0;
+    var contenido = { productos: pintarProductos, nosotros: pintarNosotros, videos: pintarVideos, contacto: pintarContacto }[id]();
+    if (id === 'videos' && !EDITAR && !M.videos.some(function (v) { return v.activo; })) return;
+    html += '<section class="seccion ed-seccion' + (visible ? '' : ' oculto-ed') + '" id="sec-' + id + '">' +
+      (EDITAR ? herramientasSeccion(id, k, orden.length, visible) : '') +
+      '<div class="contenedor">' + contenido + '</div></section>';
+  });
+  html += pintarPie() + pintarFlotantes();
+  $('pagina').innerHTML = html;
+
+  activarRevelar();
+  if (!EDITAR && M.videos.some(function (v) { return v.activo; }) && visibles.indexOf('videos') >= 0) cargarInstagram();
+  if (EDITAR) ED.activarArrastre();
+}
+
+function irA(id) {
+  var el = $(id === 'inicio' ? 'inicio' : 'sec-' + id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function activarRevelar() {
+  var els = document.querySelectorAll('.revelar');
+  if (EDITAR || !('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('visto'); }); return; }
+  var io = new IntersectionObserver(function (ents) {
+    ents.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('visto'); io.unobserve(en.target); } });
+  }, { threshold: 0.12 });
+  els.forEach(function (e) { io.observe(e); });
+}
+
+function cargarInstagram() {
+  if (window.instgrm && window.instgrm.Embeds) { window.instgrm.Embeds.process(); return; }
+  if ($('scriptInstagram')) return;
+  var s = document.createElement('script');
+  s.id = 'scriptInstagram'; s.async = true; s.src = 'https://www.instagram.com/embed.js';
+  document.body.appendChild(s);
+}
+
+/* ---------------- Ventana de aviso ---------------- */
+function mostrarAviso(forzar) {
+  var c = M.cfg;
+  if (!forzar && (!si(c.AVISO_ACTIVO) || leerSS('neft_aviso_visto') === '1')) { mostrarBendicion(false); return; }
+  var v = $('velo-aviso'); if (v) v.remove();
+  var bts = BTN('BTN_AVISO_WA') + BTN('BTN_AVISO_IG');
+  var div = document.createElement('div');
+  div.className = 'velo'; div.id = 'velo-aviso';
+  div.innerHTML = '<div class="aviso"><div class="ico">⚠️</div>' + T('AVISO_TITULO', 'h2') + T('AVISO_TEXTO', 'p') + bts +
+    '<button class="cerrar" id="cerrarAviso">Cerrar y ver la página</button></div>';
+  document.body.appendChild(div);
+  function cerrar() { guardarSS('neft_aviso_visto', '1'); div.remove(); if (!EDITAR) setTimeout(function () { mostrarBendicion(false); }, 350); }
+  $('cerrarAviso').onclick = cerrar;
+  div.addEventListener('click', function (e) { if (e.target === div && !EDITAR) cerrar(); });
+}
+
+/* ---------------- Ventana de bendición (sale después del aviso) ---------------- */
+function mostrarBendicion(forzar) {
+  var c = M.cfg;
+  if (!forzar && (!si(c.BENDICION_ACTIVA) || leerSS('neft_bendicion_vista') === '1')) return;
+  var v = $('velo-bendicion'); if (v) v.remove();
+  var div = document.createElement('div');
+  div.className = 'velo'; div.id = 'velo-bendicion';
+  div.innerHTML = '<div class="aviso bendicion">' + T('BENDICION_ICONO', 'div', 'ico') + T('BENDICION_TITULO', 'h2') + T('BENDICION_TEXTO', 'p') +
+    T('BENDICION_VERSICULO', 'span', 'versiculo') +
+    '<button class="btn amen" id="cerrarBendicion"><span' + (EDITAR ? ' data-cfg="BENDICION_BOTON" contenteditable="true"' : '') + '>' + esc(c.BENDICION_BOTON || 'Amén') + '</span></button>' +
+    (EDITAR ? '<button class="cerrar" id="cerrarBendicion2">Cerrar vista previa</button>' : '') + '</div>';
+  document.body.appendChild(div);
+  function cerrar() { guardarSS('neft_bendicion_vista', '1'); div.remove(); }
+  $('cerrarBendicion').onclick = function () { if (!EDITAR) cerrar(); };
+  if ($('cerrarBendicion2')) $('cerrarBendicion2').onclick = cerrar;
+  div.addEventListener('click', function (e) { if (e.target === div && !EDITAR) cerrar(); });
+}
+
+
+/* =====================================================================
+ *  EDITOR (modo administrador)
+ * ===================================================================== */
+var ED = (function () {
+  var TOKEN = null, D = null, SUCIO = false, idxImagen = -1, arrastrado = null, temporizador = null;
+
+  function api(fn, args, ok, silencioso) {
+    if (!silencioso) cargando(true);
+    var r = google.script.run
+      .withSuccessHandler(function (res) { cargando(false); ok && ok(res); })
+      .withFailureHandler(function (err) {
+        cargando(false);
+        var m = (err && err.message) || String(err);
+        if (m.indexOf('SESION_EXPIRADA') >= 0) { toast('Tu sesión expiró. Ingresa de nuevo.', 'error'); terminar(); abrirLogin(); return; }
+        toast('Error: ' + m, 'error');
+      });
+    r[fn].apply(r, args);
+  }
+  function marcarSucio(v) {
+    SUCIO = v !== false;
+    var e = $('edEstado');
+    e.textContent = SUCIO ? '● Cambios sin guardar' : '✓ Todo guardado';
+    e.classList.toggle('sucio', SUCIO);
+  }
+
+  /* ---------------- login ---------------- */
+  function abrirLogin() {
+    var t = leerSS('neft_token');
+    if (t) { TOKEN = t; cargarEditor(); return; }
+    var v = document.createElement('div');
+    v.className = 'velo'; v.id = 'velo-login';
+    v.innerHTML = '<div class="login"><h2>' + esc(M.cfg.NOMBRE_SITIO || 'NEFTSTREAM') + '</h2><p>Modo administrador</p>' +
+      '<label style="font-size:13px;color:var(--suave)">Usuario</label><input class="campo-ed" id="lgU" autocomplete="username">' +
+      '<label style="font-size:13px;color:var(--suave);display:block;margin-top:12px">Contraseña</label><input class="campo-ed" id="lgC" type="password" autocomplete="current-password">' +
+      '<button class="btn btn-principal" id="lgB">Entrar</button><div class="error" id="lgE"></div>' +
+      '<button class="volver" id="lgX">← Volver a la página</button></div>';
+    document.body.appendChild(v);
+    var entrar = function () {
+      var u = $('lgU').value.trim(), c = $('lgC').value;
+      if (!u || !c) { $('lgE').textContent = 'Escribe usuario y contraseña.'; return; }
+      $('lgB').disabled = true; $('lgE').textContent = '';
+      api('login', [u, c], function (r) {
+        $('lgB').disabled = false;
+        if (!r.ok) { $('lgE').textContent = r.error; return; }
+        TOKEN = r.token; guardarSS('neft_token', TOKEN);
+        v.remove(); cargarEditor();
+        toast('Bienvenido, ' + r.nombre, 'ok');
+      });
+      setTimeout(function () { var b = $('lgB'); if (b) b.disabled = false; }, 8000);
+    };
+    $('lgB').onclick = entrar;
+    $('lgC').addEventListener('keydown', function (e) { if (e.key === 'Enter') entrar(); });
+    $('lgU').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('lgC').focus(); });
+    $('lgX').onclick = function () { v.remove(); };
+    setTimeout(function () { var u = $('lgU'); if (u) u.focus(); }, 50);
+  }
+
+  function cargarEditor() {
+    api('adminObtener', [TOKEN], function (d) {
+      D = d;
+      var cfg = {};
+      d.config.forEach(function (c) { cfg[c.clave] = c.valor; });
+      M = {
+        cfg: cfg,
+        productos: d.productos.map(function (p) { return { id: p.id, activo: p.activo, nombre: p.nombre, precio: p.precio, imagen: p.imagen, img: p.vista, mensaje: p.mensaje, etiqueta: p.etiqueta, enlace: p.enlace || '', productoVentas: p.productoVentas || '' }; }),
+        nosotros: d.nosotros,
+        videos: d.videos
+      };
+      var av = $('velo-aviso'); if (av) av.remove();
+      var bd = $('velo-bendicion'); if (bd) bd.remove();
+      document.body.classList.add('admin');
+      EDITAR = true; $('edModo').classList.add('activo'); $('edModo').textContent = '✏️ Editar';
+      marcarSucio(false);
+      pintar();
+    });
+  }
+
+  function terminar() {
+    TOKEN = null; guardarSS('neft_token', null);
+    document.body.classList.remove('admin', 'editando');
+    EDITAR = false; cerrarPanel();
+  }
+  function salir() {
+    if (SUCIO && !confirm('Tienes cambios sin guardar. ¿Salir de todas formas?')) return;
+    if (TOKEN) api('cerrarSesion', [TOKEN], null, true);
+    terminar();
+    google.script.run.withSuccessHandler(function (json) { M = modeloDesdePublico(JSON.parse(json)); pintar(); }).obtenerDatosPublicos();
+  }
+  function alternarModo() {
+    EDITAR = !EDITAR;
+    $('edModo').classList.toggle('activo', EDITAR);
+    $('edModo').textContent = EDITAR ? '✏️ Editar' : '👁 Vista previa';
+    pintar();
+  }
+
+  /* ---------------- edición de textos en la página ---------------- */
+  document.addEventListener('input', function (e) {
+    if (!EDITAR) return;
+    var el = e.target.closest ? e.target.closest('[contenteditable]') : null;
+    if (!el) return;
+    var txt = String(el.innerText != null ? el.innerText : el.textContent).replace(/\u00a0/g, ' ');
+    var f = el.getAttribute('data-f');
+    if (el.hasAttribute('data-cfg')) {
+      M.cfg[el.getAttribute('data-cfg')] = txt.trim();
+    } else if (el.hasAttribute('data-p')) {
+      M.productos[+el.getAttribute('data-p')][f] = txt.trim();
+      if (f === 'etiqueta') el.classList.toggle('vacia', !txt.trim());
+    } else if (el.hasAttribute('data-n')) {
+      M.nosotros[+el.getAttribute('data-n')][f] = f === 'texto' ? txt.replace(/\n{3,}/g, '\n\n').trim() : txt.trim();
+    } else if (el.hasAttribute('data-v')) {
+      M.videos[+el.getAttribute('data-v')].url = txt.trim();
+    } else if (el.hasAttribute('data-cifra')) {
+      var partes = String(M.cfg.HERO_DATOS || '').split(';').filter(function (x) { return x.trim(); }).map(function (x) { return x.split('|'); });
+      var k = +el.getAttribute('data-cifra');
+      if (partes[k]) { partes[k][f === 'v' ? 0 : 1] = txt.trim(); }
+      M.cfg.HERO_DATOS = partes.map(function (p) { return (p[0] || '').trim() + '|' + (p[1] || '').trim(); }).join(';');
+    }
+    marcarSucio();
+  });
+  // En modo edición: tocar un botón abre su editor y los enlaces no se abren
+  document.addEventListener('click', function (e) {
+    if (!EDITAR || !e.target.closest) return;
+    var b = e.target.closest('[data-btn],[data-pbtn]');
+    if (b) {
+      e.preventDefault(); e.stopPropagation();
+      if (b.hasAttribute('data-pbtn')) editarBotonProducto(+b.getAttribute('data-pbtn'));
+      else editarBotonCfg(b.getAttribute('data-btn'));
+      return;
+    }
+    var a = e.target.closest('#pagina a, .aviso a');
+    if (a) e.preventDefault();
+  }, true);
+
+  /* ---------------- editor de botones (texto + a dónde lleva) ---------------- */
+  var NOMBRES_BOTON = {
+    NAV_1: 'Enlace 1 del menú', NAV_2: 'Enlace 2 del menú', NAV_3: 'Enlace 3 del menú',
+    BTN_NAV_WA: 'Botón del menú', BTN_NAV_IG: 'Botón del menú', BTN_HERO_1: 'Botón principal de la portada',
+    BTN_HERO_WA: 'Botón de la portada', BTN_HERO_IG: 'Botón de la portada', BTN_PROD_IG: 'Botón pequeño de cada producto',
+    BTN_CONTACTO_WA: 'Botón de Contacto', BTN_CONTACTO_IG: 'Botón de Contacto', BTN_CONTACTO_EMAIL: 'Botón de Contacto',
+    BTN_FLOT_WA: 'Botón flotante', BTN_FLOT_IG: 'Botón flotante', BTN_AVISO_WA: 'Botón del aviso', BTN_AVISO_IG: 'Botón del aviso'
+  };
+  function partirDestino(d) {
+    d = String(d || '').trim();
+    if (!d || d === 'whatsapp') return { tipo: 'wa', valor: '' };
+    if (d.indexOf('whatsapp:') === 0) return { tipo: 'wa', valor: d.slice(9) };
+    if (d === 'instagram') return { tipo: 'ig', valor: '' };
+    if (d === 'instagram-dm') return { tipo: 'igdm', valor: '' };
+    if (d.charAt(0) === '#') return { tipo: 'sec', valor: d.slice(1) };
+    if (/^mailto:/i.test(d)) return { tipo: 'mail', valor: d.slice(7) };
+    return { tipo: 'url', valor: d };
+  }
+  function unirDestino(tipo, valor) {
+    valor = String(valor || '').trim();
+    if (tipo === 'wa') return valor ? 'whatsapp:' + valor : 'whatsapp';
+    if (tipo === 'ig') return 'instagram';
+    if (tipo === 'igdm') return 'instagram-dm';
+    if (tipo === 'sec') return '#' + (valor || 'productos');
+    if (tipo === 'mail') return 'mailto:' + valor;
+    if (valor && !/^https?:\/\//i.test(valor)) valor = 'https://' + valor;
+    return valor;
+  }
+  /**
+   * Abre la ventana para editar un botón.
+   * op: { titulo, texto, destino, notaTexto, sinOcultar, aplicar(texto, destino) }
+   */
+  function ventanaBoton(op) {
+    var v = document.createElement('div');
+    v.className = 'velo'; v.style.zIndex = 9700;
+    var p = partirDestino(op.destino), tipo = p.tipo;
+    var TIPOS = [['wa', '💬 WhatsApp'], ['ig', '📷 Instagram perfil'], ['igdm', '✉️ Instagram chat'], ['sec', '⬇️ Sección'], ['url', '🔗 Enlace'], ['mail', '📧 Correo']];
+    v.innerHTML = '<div class="editor-boton"><h3>✏️ Editar botón</h3><p class="nota">' + esc(op.titulo) + '</p>' +
+      '<label>Texto del botón' + (op.notaTexto ? ' <small>(' + esc(op.notaTexto) + ')</small>' : '') + '</label>' +
+      '<input class="campo-ed" id="ebTexto" value="' + esc(op.texto) + '" placeholder="' + (op.sinOcultar ? '' : 'Déjalo vacío para ocultar el botón') + '">' +
+      '<label>¿A dónde lleva?</label><div class="tipos">' + TIPOS.map(function (t) { return '<button data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+      '<div id="ebValor"></div>' +
+      '<div class="fila"><button class="btn btn-vidrio" id="ebCancelar">Cancelar</button><button class="btn btn-principal" id="ebAplicar">Aplicar</button></div></div>';
+    document.body.appendChild(v);
+    var valores = {}; valores[tipo] = p.valor;
+    function pintarValor() {
+      v.querySelectorAll('.tipos button').forEach(function (b) { b.classList.toggle('sel', b.getAttribute('data-t') === tipo); });
+      var val = valores[tipo] || '', h = '';
+      if (tipo === 'wa') h = '<label>Mensaje que se envía por WhatsApp <small>(va al número de Ajustes: +' + esc(numeroWA()) + ')</small></label><textarea class="campo-ed" id="ebVal" placeholder="Hola, quiero...">' + esc(val) + '</textarea>';
+      else if (tipo === 'ig' || tipo === 'igdm') h = '<p class="nota" style="margin-top:12px">Usa el Instagram de Ajustes: <b>@' + esc(M.cfg.INSTAGRAM_USUARIO || '') + '</b></p><input type="hidden" id="ebVal" value="">';
+      else if (tipo === 'sec') h = '<label>Sección</label><select class="campo-ed" id="ebVal">' + SECCIONES_TODAS.map(function (s) { return '<option value="' + s + '"' + (s === (val || 'productos') ? ' selected' : '') + '>' + NOMBRES_SECCION[s] + '</option>'; }).join('') + '<option value="inicio"' + (val === 'inicio' ? ' selected' : '') + '>Inicio (arriba)</option></select>';
+      else if (tipo === 'mail') h = '<label>Correo</label><input class="campo-ed" id="ebVal" value="' + esc(val || M.cfg.EMAIL || '') + '" placeholder="correo@ejemplo.com">';
+      else h = '<label>Enlace (link)</label><input class="campo-ed" id="ebVal" value="' + esc(val) + '" placeholder="https://...">';
+      v.querySelector('#ebValor').innerHTML = h;
+    }
+    v.querySelectorAll('.tipos button').forEach(function (b) {
+      b.onclick = function () { var x = $('ebVal'); if (x) valores[tipo] = x.value; tipo = b.getAttribute('data-t'); pintarValor(); };
+    });
+    pintarValor();
+    $('ebCancelar').onclick = function () { v.remove(); };
+    $('ebAplicar').onclick = function () {
+      var texto = $('ebTexto').value.trim(), val = $('ebVal') ? $('ebVal').value : '';
+      if (tipo === 'url' && !String(val).trim()) { toast('Escribe el enlace.', 'error'); return; }
+      op.aplicar(texto, unirDestino(tipo, val), tipo, val);
+      v.remove(); marcarSucio(); pintar();
+      if ($('velo-aviso')) mostrarAviso(true);
+    };
+    setTimeout(function () { var t = $('ebTexto'); if (t) t.focus(); }, 50);
+  }
+  function editarBotonCfg(clave) {
+    var b = leerBoton(clave);
+    ventanaBoton({
+      titulo: NOMBRES_BOTON[clave] || clave, texto: b.texto, destino: b.destino,
+      aplicar: function (texto, destino) { M.cfg[clave] = texto + '|' + destino; }
+    });
+  }
+  function editarBotonProducto(i) {
+    var p = M.productos[i];
+    ventanaBoton({
+      titulo: 'Botón de compra de "' + p.nombre + '"', texto: M.cfg.BOTON_COMPRAR_TEXTO || '', sinOcultar: true,
+      notaTexto: 'se aplica a todos los productos',
+      destino: p.enlace ? p.enlace : 'whatsapp:' + (p.mensaje || ''),
+      aplicar: function (texto, destino, tipo, val) {
+        if (texto) M.cfg.BOTON_COMPRAR_TEXTO = texto;
+        if (tipo === 'wa') { p.enlace = ''; p.mensaje = String(val || '').trim(); }
+        else p.enlace = destino;
+      }
+    });
+  }
+  // Pegar solo texto
+  document.addEventListener('paste', function (e) {
+    if (!EDITAR || !(e.target.closest && e.target.closest('[contenteditable]'))) return;
+    e.preventDefault();
+    var t = (e.clipboardData || window.clipboardData).getData('text');
+    document.execCommand('insertText', false, t);
+  });
+  // Enter en textos de una línea no crea saltos
+  document.addEventListener('keydown', function (e) {
+    if (!EDITAR || e.key !== 'Enter') return;
+    var el = e.target.closest && e.target.closest('[contenteditable]');
+    if (el && el.getAttribute('data-f') !== 'texto') { e.preventDefault(); el.blur(); }
+  });
+
+  /* ---------------- secciones ---------------- */
+  function moverSeccion(id, d) {
+    var orden = seccionesEnOrden(), vis = seccionesVisibles();
+    var i = orden.indexOf(id), j = i + d;
+    if (j < 0 || j >= orden.length) return;
+    orden.splice(i, 1); orden.splice(j, 0, id);
+    M.cfg.SECCIONES = orden.filter(function (x) { return vis.indexOf(x) >= 0; }).join(',');
+    // conserva el orden de las ocultas moviéndolas junto con las visibles
+    SECCIONES_TODAS = orden.slice();
+    marcarSucio(); pintar();
+    var el = $('sec-' + id); if (el) el.scrollIntoView({ block: 'center' });
+  }
+  function alternarSeccion(id) {
+    var vis = seccionesVisibles(), orden = seccionesEnOrden();
+    if (vis.indexOf(id) >= 0) vis.splice(vis.indexOf(id), 1); else vis.push(id);
+    M.cfg.SECCIONES = orden.filter(function (x) { return vis.indexOf(x) >= 0; }).join(',');
+    marcarSucio(); pintar();
+  }
+  function alternarCfg(k) { M.cfg[k] = si(M.cfg[k]) ? 'NO' : 'SI'; marcarSucio(); pintar(); }
+
+  /* ---------------- productos ---------------- */
+  function mover(arr, i, d) { var j = i + d; if (j < 0 || j >= arr.length) return false; var t = arr[i]; arr[i] = arr[j]; arr[j] = t; return true; }
+  function moverProducto(i, d) { if (mover(M.productos, i, d)) { marcarSucio(); pintar(); } }
+  function alternarProducto(i) { M.productos[i].activo = !M.productos[i].activo; marcarSucio(); pintar(); }
+  function borrarProducto(i) { if (!confirm('¿Eliminar "' + M.productos[i].nombre + '"?')) return; M.productos.splice(i, 1); marcarSucio(); pintar(); }
+  function duplicarProducto(i) {
+    var c = JSON.parse(JSON.stringify(M.productos[i])); c.id = ''; c.nombre += ' (copia)';
+    M.productos.splice(i + 1, 0, c); marcarSucio(); pintar();
+  }
+  function agregarProducto() {
+    M.productos.push({ id: '', activo: true, nombre: 'Nuevo producto', precio: '10000', imagen: '', img: '', mensaje: 'Hola, quiero comprar ', etiqueta: '', enlace: '' });
+    marcarSucio(); pintar();
+    var t = document.querySelectorAll('.tarjeta'); if (t.length) t[t.length - 1].scrollIntoView({ block: 'center' });
+  }
+  function activarArrastre() {
+    document.querySelectorAll('#gridProductos .tarjeta').forEach(function (t) {
+      t.addEventListener('dragstart', function (e) {
+        if (document.activeElement && document.activeElement.isContentEditable) { e.preventDefault(); return; }
+        arrastrado = +t.getAttribute('data-idx'); t.classList.add('arrastrando');
+        try { e.dataTransfer.setData('text/plain', String(arrastrado)); e.dataTransfer.effectAllowed = 'move'; } catch (x) {}
+      });
+      t.addEventListener('dragend', function () { t.classList.remove('arrastrando'); arrastrado = null; document.querySelectorAll('.tarjeta.destino').forEach(function (x) { x.classList.remove('destino'); }); });
+      t.addEventListener('dragover', function (e) { e.preventDefault(); t.classList.add('destino'); });
+      t.addEventListener('dragleave', function () { t.classList.remove('destino'); });
+      t.addEventListener('drop', function (e) {
+        e.preventDefault(); t.classList.remove('destino');
+        var a = arrastrado, b = +t.getAttribute('data-idx');
+        if (a == null || a === b) return;
+        var item = M.productos.splice(a, 1)[0];
+        M.productos.splice(b, 0, item);
+        marcarSucio(); pintar();
+      });
+    });
+  }
+
+  /* ---------------- nosotros ---------------- */
+  function moverBloque(i, d) { if (mover(M.nosotros, i, d)) { marcarSucio(); pintar(); } }
+  function alternarBloque(i) { M.nosotros[i].activo = !M.nosotros[i].activo; marcarSucio(); pintar(); }
+  function borrarBloque(i) { if (!confirm('¿Eliminar este bloque?')) return; M.nosotros.splice(i, 1); marcarSucio(); pintar(); }
+  function tipoBloque(i) { M.nosotros[i].tipo = M.nosotros[i].tipo === 'LISTA' ? 'PARRAFO' : 'LISTA'; marcarSucio(); pintar(); }
+  function agregarBloque() { M.nosotros.push({ activo: true, titulo: 'Nuevo bloque', texto: 'Escribe aquí el texto.', tipo: 'PARRAFO' }); marcarSucio(); pintar(); }
+
+  /* ---------------- videos ---------------- */
+  function moverVideo(i, d) { if (mover(M.videos, i, d)) { marcarSucio(); pintar(); } }
+  function alternarVideo(i) { M.videos[i].activo = !M.videos[i].activo; marcarSucio(); pintar(); }
+  function borrarVideo(i) { M.videos.splice(i, 1); marcarSucio(); pintar(); }
+  function agregarVideo() { M.videos.push({ activo: true, url: 'https://www.instagram.com/reel/...' }); marcarSucio(); pintar(); }
+
+  /* ---------------- guardar ---------------- */
+  function guardar() {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    var todo = {
+      config: M.cfg,
+      productos: M.productos.map(function (p) { return { id: p.id, activo: p.activo, nombre: p.nombre, precio: p.precio, imagen: p.imagen, mensaje: p.mensaje, etiqueta: p.etiqueta, enlace: p.enlace || '', productoVentas: p.productoVentas || '' }; }),
+      nosotros: M.nosotros,
+      videos: M.videos
+    };
+    api('adminGuardarTodo', [TOKEN, todo], function () {
+      marcarSucio(false); toast('✅ Cambios guardados. Ya se ven en la página.', 'ok');
+    });
+  }
+
+  /* ---------------- aviso ---------------- */
+  function verAviso() { mostrarAviso(true); }
+  function verBendicion() { var a = $('velo-aviso'); if (a) a.remove(); mostrarBendicion(true); }
+
+  /* ---------------- panel lateral ---------------- */
+  var GRUPOS = [
+    ['📢 Barra y aviso', /^(BARRA_|AVISO_)/],
+    ['🙏 Mensajes de Dios', /^(BENDICION_|HERO_DIOS_)/],
+    ['📞 WhatsApp, Instagram y correo', /^(WHATSAPP_|INSTAGRAM_|EMAIL)/],
+    ['🔘 Botones y enlaces  (Texto|destino)', /^(BTN_|NAV_|BOTON_|BURBUJA_)/],
+    ['🎨 Colores', /^(COLOR_|TEMA)/],
+    ['📝 Textos', /^(NOMBRE_SITIO|LOGO_|HERO_|INICIO_|PRODUCTOS_|NOSOTROS_|VIDEOS_|CONTACTO_|PIE_)/],
+    ['🖼️ Imágenes', /^IMAGENES_/]
+  ];
+  /* ---------------- temas listos ---------------- */
+  var TEMAS = [
+    ['Blanco + Rojo', 'CLARO', '#E50914'], ['Blanco + Negro', 'CLARO', '#111111'], ['Oscuro + Rojo', 'OSCURO', '#E50914'],
+    ['Blanco + Azul', 'CLARO', '#2563EB'], ['Oscuro + Blanco', 'OSCURO', '#FFFFFF'], ['Blanco + Verde', 'CLARO', '#0F766E'],
+    ['Oscuro + Azul', 'OSCURO', '#3B82F6'], ['Blanco + Morado', 'CLARO', '#7C3AED'], ['Blanco + Naranja', 'CLARO', '#EA580C'],
+    ['Oscuro + Dorado', 'OSCURO', '#EAB308'], ['Blanco + Rosado', 'CLARO', '#DB2777'], ['Oscuro + Verde', 'OSCURO', '#22C55E']
+  ];
+  function pintarTemas() {
+    var actualT = String(M.cfg.TEMA || 'CLARO').toUpperCase(), actualC = String(M.cfg.COLOR_PRINCIPAL || '').toUpperCase();
+    var h = '<p style="color:var(--suave);font-size:14px;margin:10px 0 16px;">Toca un tema y la página cambia al instante. Luego pulsa <b>💾 Guardar</b>.</p><div class="temas">';
+    TEMAS.forEach(function (t, k) {
+      var oscuro = t[1] === 'OSCURO', fondo = oscuro ? '#0f0f10' : '#ffffff', sup = oscuro ? '#1d1d20' : '#f1f1ef', txt = oscuro ? '#f4f4f5' : '#141414';
+      var sel = t[1] === actualT && t[2].toUpperCase() === actualC;
+      h += '<button class="tema' + (sel ? ' sel' : '') + '" data-tema="' + k + '">' +
+        '<div class="muestra" style="background:' + fondo + '">' +
+          '<span class="barra-m" style="background:' + t[2] + '"></span>' +
+          '<span class="titulo-m" style="background:' + t[2] + '"></span>' +
+          '<span class="linea-m" style="background:' + sup + '"></span>' +
+          '<span class="tarjetas-m"><i style="background:' + sup + '"><b style="background:' + t[2] + '"></b></i><i style="background:' + sup + '"><b style="background:' + t[2] + '"></b></i><i style="background:' + sup + '"><b style="background:' + t[2] + '"></b></i></span>' +
+        '</div><span class="nombre-m" style="color:#f4f4f5">' + (sel ? '✓ ' : '') + esc(t[0]) + '</span></button>';
+    });
+    h += '</div><p style="color:var(--suave);font-size:13px;margin-top:18px;">¿Quieres otro color? Ve a <b>⚙️ Ajustes → Colores</b> y elige el que quieras.</p>';
+    $('panelCuerpo').innerHTML = h;
+    $('panelCuerpo').querySelectorAll('[data-tema]').forEach(function (b) {
+      b.onclick = function () {
+        var t = TEMAS[+b.getAttribute('data-tema')];
+        M.cfg.TEMA = t[1]; M.cfg.COLOR_PRINCIPAL = t[2];
+        marcarSucio(); pintar(); pintarTemas();
+      };
+    });
+  }
+
+  function abrirPanel(cual) {
+    $('panel').classList.add('abierto');
+    if (cual === 'temas') { $('panelTitulo').textContent = '🎨 Temas'; pintarTemas(); return; }
+    if (cual === 'imagenes') { $('panelTitulo').textContent = 'Imágenes'; pintarImagenes(-1); return; }
+    $('panelTitulo').textContent = 'Ajustes';
+    var filas = D.config.filter(function (c) { return c.clave !== 'SECCIONES'; }), usadas = {}, h = '';
+    GRUPOS.forEach(function (g) {
+      var del = filas.filter(function (c) { return !usadas[c.clave] && g[1].test(c.clave); });
+      if (!del.length) return;
+      h += '<h4>' + g[0] + '</h4>';
+      del.forEach(function (c) { usadas[c.clave] = 1; h += campo(c); });
+    });
+    var resto = filas.filter(function (c) { return !usadas[c.clave]; });
+    if (resto.length) { h += '<h4>Otros</h4>'; resto.forEach(function (c) { h += campo(c); }); }
+    h += '<p style="color:var(--suave);font-size:13px;margin-top:24px;">Todo también se edita tocándolo directamente en la página: textos con un toque, y los botones (✏️) abren una ventana para cambiar su texto y a dónde llevan.</p>' +
+         '<a class="btn btn-vidrio btn-peq" href="' + esc(D.urlHoja) + '" target="_blank" rel="noopener">📊 Abrir la hoja de cálculo</a>';
+    $('panelCuerpo').innerHTML = h;
+    $('panelCuerpo').querySelectorAll('[data-k]').forEach(function (el) {
+      el.addEventListener('input', function () {
+        var k = el.getAttribute('data-k'); M.cfg[k] = el.value;
+        var par = $('panelCuerpo').querySelector('[data-par="' + k + '"]'); if (par && par !== el) par.value = el.value;
+        marcarSucio();
+        clearTimeout(temporizador); temporizador = setTimeout(function () { pintar(); if ($('velo-aviso')) mostrarAviso(true); if ($('velo-bendicion')) mostrarBendicion(true); }, 250);
+      });
+    });
+  }
+  function campo(c) {
+    var k = c.clave, v = M.cfg[k] != null ? M.cfg[k] : c.valor, ctrl;
+    if (/_(ACTIVO|ACTIVA)$/.test(k)) {
+      ctrl = '<select class="campo-ed" data-k="' + k + '"><option' + (si(v) ? ' selected' : '') + '>SI</option><option' + (!si(v) ? ' selected' : '') + '>NO</option></select>';
+    } else if (k === 'TEMA') {
+      ctrl = '<select class="campo-ed" data-k="' + k + '"><option' + (String(v).toUpperCase() !== 'OSCURO' ? ' selected' : '') + '>CLARO</option><option' + (String(v).toUpperCase() === 'OSCURO' ? ' selected' : '') + '>OSCURO</option></select>';
+    } else if (k === 'IMAGENES_ORIGEN') {
+      ctrl = '<select class="campo-ed" data-k="' + k + '"><option' + (String(v).toUpperCase() === 'DRIVE' ? ' selected' : '') + '>DRIVE</option><option' + (String(v).toUpperCase() !== 'DRIVE' ? ' selected' : '') + '>GITHUB</option></select>';
+    } else if (/^COLOR_/.test(k)) {
+      ctrl = '<div class="fila-color"><input type="color" value="' + esc(v) + '" data-k="' + k + '" data-par="' + k + '"><input class="campo-ed" value="' + esc(v) + '" data-k="' + k + '" data-par="' + k + '"></div>';
+    } else if (String(v).length > 60 || /TEXTO$/.test(k)) {
+      ctrl = '<textarea class="campo-ed" data-k="' + k + '">' + esc(v) + '</textarea>';
+    } else {
+      ctrl = '<input class="campo-ed" value="' + esc(v) + '" data-k="' + k + '">';
+    }
+    return '<label>' + esc(c.desc || k) + '</label>' + ctrl;
+  }
+  function cerrarPanel() { $('panel').classList.remove('abierto'); idxImagen = -1; }
+
+  /* ---------------- imágenes ---------------- */
+  function elegirImagen(i) {
+    idxImagen = i;
+    $('panel').classList.add('abierto');
+    $('panelTitulo').textContent = 'Imagen de "' + M.productos[i].nombre + '"';
+    pintarImagenes(i);
+  }
+  function pintarImagenes(i) {
+    var eligiendo = i >= 0;
+    var h = '<label class="zona-subir" id="zonaSubir"><input type="file" accept="image/*" ' + (eligiendo ? '' : 'multiple ') + 'id="archivoImg">📤 Toca aquí o arrastra imágenes para subirlas a Drive</label>';
+    if (eligiendo) {
+      h += '<label>O escribe el nombre de una imagen (ej: netflix.png)</label><div style="display:flex;gap:8px;"><input class="campo-ed" id="nombreManual" placeholder="netflix.png"><button class="btn btn-principal btn-peq" id="usarNombre">Usar</button></div>' +
+           '<p style="color:var(--suave);font-size:13px;margin:16px 0 0;">Toca una imagen para asignarla:</p>';
+    }
+    h += '<div class="galeria">' + (D.imagenes || []).map(function (im, k) {
+      return '<div class="img" data-k="' + k + '"><div class="m"><img src="' + esc(im.url) + '"></div><small>' + esc(im.nombre) + '</small>' +
+        (eligiendo ? '' : '<div class="bts"><button class="ed-b" data-copiar="' + k + '" title="Copiar enlace">🔗</button><button class="ed-b peligro" data-borrar="' + k + '" title="Eliminar">🗑</button></div>') + '</div>';
+    }).join('') + '</div>';
+    if (!(D.imagenes || []).length) h += '<p style="color:var(--suave)">Aún no hay imágenes en la carpeta "imagenes" de Drive.</p>';
+    $('panelCuerpo').innerHTML = h;
+
+    var input = $('archivoImg'), zona = $('zonaSubir');
+    input.onchange = function () { subirVarios(Array.prototype.slice.call(input.files)); input.value = ''; };
+    ['dragenter', 'dragover'].forEach(function (ev) { zona.addEventListener(ev, function (e) { e.preventDefault(); zona.classList.add('encima'); }); });
+    ['dragleave', 'drop'].forEach(function (ev) { zona.addEventListener(ev, function (e) { e.preventDefault(); zona.classList.remove('encima'); }); });
+    zona.addEventListener('drop', function (e) { subirVarios(Array.prototype.slice.call(e.dataTransfer.files)); });
+
+    if (eligiendo) {
+      $('usarNombre').onclick = function () {
+        var n = $('nombreManual').value.trim(); if (!n) return;
+        asignar(n, urlVista(n));
+      };
+      $('panelCuerpo').querySelectorAll('.galeria .img').forEach(function (el) {
+        el.onclick = function () { var im = D.imagenes[+el.getAttribute('data-k')]; asignar(im.url, im.url); };
+      });
+    } else {
+      $('panelCuerpo').querySelectorAll('[data-copiar]').forEach(function (b) {
+        b.onclick = function (e) {
+          e.stopPropagation();
+          var u = D.imagenes[+b.getAttribute('data-copiar')].url;
+          if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { toast('Enlace copiado', 'ok'); });
+        };
+      });
+      $('panelCuerpo').querySelectorAll('[data-borrar]').forEach(function (b) {
+        b.onclick = function (e) {
+          e.stopPropagation();
+          var k = +b.getAttribute('data-borrar'), im = D.imagenes[k];
+          if (!confirm('¿Eliminar "' + im.nombre + '"? Se enviará a la papelera de Drive.')) return;
+          api('adminEliminarImagen', [TOKEN, im.id], function () { D.imagenes.splice(k, 1); pintarImagenes(-1); toast('Imagen eliminada', 'ok'); });
+        };
+      });
+    }
+  }
+  function asignar(valor, vista) {
+    var p = M.productos[idxImagen];
+    p.imagen = valor; p.img = vista;
+    cerrarPanel(); marcarSucio(); pintar();
+    toast('Imagen asignada. Recuerda pulsar 💾 Guardar.');
+  }
+  function urlVista(valor) {
+    if (/^https?:\/\//i.test(valor)) return valor;
+    var f = (D.imagenes || []).filter(function (x) { return x.nombre.toLowerCase() === valor.toLowerCase(); })[0];
+    if (f && String(M.cfg.IMAGENES_ORIGEN).toUpperCase() === 'DRIVE') return f.url;
+    var base = D.githubBase || ''; if (base && !/\/$/.test(base)) base += '/';
+    return base + encodeURI(valor);
+  }
+  function subirVarios(lista) {
+    lista = lista.filter(function (f) { return /^image\//.test(f.type); });
+    if (!lista.length) return;
+    var i = 0, eligiendo = idxImagen >= 0;
+    (function sig(ultima) {
+      if (i >= lista.length) {
+        if (eligiendo && ultima) { asignar(ultima.url, ultima.url); return; }
+        pintarImagenes(-1); toast('✅ ' + lista.length + ' imagen(es) subida(s)', 'ok'); return;
+      }
+      subirArchivo(lista[i++], function (im) { D.imagenes.unshift(im); sig(im); });
+    })();
+  }
+  /** Reduce la imagen (máx. 800 px) para que la página cargue rápido. */
+  function subirArchivo(file, ok) {
+    function enviar(dataUrl, mime) { api('adminSubirImagen', [TOKEN, file.name, mime, dataUrl.split(',')[1]], ok); }
+    var r = new FileReader();
+    if (/svg|gif/.test(file.type)) { r.onload = function () { enviar(r.result, file.type); }; r.readAsDataURL(file); return; }
+    r.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 800, w = img.width, h = img.height;
+        if (w <= max && h <= max && file.size < 400000) { enviar(r.result, file.type); return; }
+        var f = Math.min(1, max / Math.max(w, h)), cv = document.createElement('canvas');
+        cv.width = Math.round(w * f); cv.height = Math.round(h * f);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        var mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+        enviar(cv.toDataURL(mime, 0.85), mime);
+      };
+      img.onerror = function () { enviar(r.result, file.type); };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  }
+
+  window.addEventListener('beforeunload', function (e) { if (SUCIO) { e.preventDefault(); e.returnValue = ''; } });
+
+  return {
+    abrirLogin: abrirLogin, salir: salir, alternarModo: alternarModo, guardar: guardar, verAviso: verAviso, verBendicion: verBendicion,
+    abrirPanel: abrirPanel, cerrarPanel: cerrarPanel, elegirImagen: elegirImagen, activarArrastre: activarArrastre,
+    moverSeccion: moverSeccion, alternarSeccion: alternarSeccion, alternarCfg: alternarCfg,
+    moverProducto: moverProducto, alternarProducto: alternarProducto, borrarProducto: borrarProducto,
+    duplicarProducto: duplicarProducto, agregarProducto: agregarProducto,
+    moverBloque: moverBloque, alternarBloque: alternarBloque, borrarBloque: borrarBloque, tipoBloque: tipoBloque, agregarBloque: agregarBloque,
+    moverVideo: moverVideo, alternarVideo: alternarVideo, borrarVideo: borrarVideo, agregarVideo: agregarVideo
+  };
+})();
+
+
+/* =====================================================================
+ *  COMPRA EN LÍNEA CON BOLD (servidor: VentaWeb.gs)
+ * ===================================================================== */
+var COMPRA = (function () {
+  var intentos = 0, temporizador = null;
+
+  function cerrar() {
+    clearTimeout(temporizador);
+    var v = $('velo-compra'); if (v) v.remove();
+  }
+  function ventana(html, cerrable) {
+    cerrar();
+    var d = document.createElement('div');
+    d.className = 'velo'; d.id = 'velo-compra';
+    d.innerHTML = '<div class="aviso compra">' + html + '</div>';
+    document.body.appendChild(d);
+    if (cerrable !== false) d.addEventListener('click', function (e) { if (e.target === d) cerrar(); });
+    var c = $('cmpCerrar'); if (c) c.onclick = cerrar;
+    return d;
+  }
+  function botonWA(texto, mensaje) {
+    return '<a class="btn btn-wa" target="_blank" rel="noopener" href="' + esc(urlWA(mensaje)) + '">' + ICO.wa + '<span>' + esc(texto) + '</span></a>';
+  }
+  function copiar(texto) {
+    function respaldo() {
+      var t = document.createElement('textarea');
+      t.value = texto; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select(); t.setSelectionRange(0, texto.length);
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      t.remove();
+      toast(ok ? '✅ Datos copiados' : 'Mantén presionado el texto para copiarlo', ok ? 'ok' : '');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).then(function () { toast('✅ Datos copiados', 'ok'); }, respaldo);
+    } else respaldo();
+  }
+
+  /* ---------- 1) Pedir el WhatsApp del cliente ---------- */
+  function abrir(i) {
+    var p = M.productos[i];
+    ventana('<div class="ico">🛒</div><h2>' + esc(p.nombre) + '</h2>' +
+      '<div class="compra-precio">' + esc(formatoPrecio(p.precio)) + '</div>' +
+      '<p>Escribe tu WhatsApp y tu correo. Al confirmar el pago te enviamos los datos de tu pantalla al correo.</p>' +
+      '<input class="compra-campo" id="cmpTel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="WhatsApp: 3001234567" maxlength="15">' +
+      '<input class="compra-campo" id="cmpCorreo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="tucorreo@gmail.com">' +
+      '<div class="compra-error" id="cmpErr"></div>' +
+      '<button class="btn btn-principal" id="cmpSeguir">Continuar al pago</button>' +
+      '<p class="compra-nota">🔒 Pago seguro por PSE (también Nequi y tarjetas). Al pagar te llegan tus datos al instante.</p>' +
+      '<button class="cerrar" id="cmpCerrar">Cancelar</button>');
+    var tel = $('cmpTel'), correo = $('cmpCorreo'), b = $('cmpSeguir');
+    setTimeout(function () { tel.focus(); }, 60);
+    tel.addEventListener('keydown', function (e) { if (e.key === 'Enter') correo.focus(); });
+    correo.addEventListener('keydown', function (e) { if (e.key === 'Enter') seguir(); });
+    b.onclick = seguir;
+
+    function seguir() {
+      var t = tel.value.replace(/\D/g, '');
+      if (t.length === 12 && t.indexOf('57') === 0) t = t.slice(2);
+      if (!/^3\d{9}$/.test(t)) { $('cmpErr').textContent = 'Escribe un celular de 10 dígitos (ej: 3001234567).'; return; }
+      var c = correo.value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c)) { $('cmpErr').textContent = 'Escribe un correo válido para enviarte los datos.'; return; }
+      $('cmpErr').textContent = '';
+      b.disabled = true; b.textContent = 'Preparando tu pago...';
+      llamarApi({ api: 'comprar', producto: p.nombre, tel: t, correo: c })
+        .then(function (r) {
+          if (r && r.ok) { irAPagar(r, p); return; }
+          b.disabled = false; b.textContent = 'Continuar al pago';
+          $('cmpErr').innerHTML = esc((r && r.msg) || 'No se pudo crear el pago.') +
+            (r && r.agotado ? '<div style="margin-top:12px">' + botonWA('Pedir por WhatsApp', 'Hola, quiero comprar ' + p.nombre) + '</div>' : '');
+        })
+        .catch(function () {
+          b.disabled = false; b.textContent = 'Continuar al pago';
+          $('cmpErr').textContent = 'No hay conexión. Revisa tu internet e inténtalo de nuevo.';
+        });
+    }
+  }
+
+  /* ---------- 2) Ir a Bold ---------- */
+  function irAPagar(r, p) {
+    ventana('<div class="ico">💳</div><h2>Tu pedido está listo</h2>' +
+      '<p>Pedido <b>' + esc(r.pedido) + '</b><br>' + esc(p.nombre) + ' · <b>' + esc(formatoPrecio(String(r.valor))) + '</b></p>' +
+      '<a class="btn btn-principal" href="' + esc(r.url) + '" target="_top">Pagar por PSE</a>' +
+      '<p class="compra-nota">Al confirmarse el pago te enviamos los datos a tu correo. También puedes tocar <b>"Volver a la tienda"</b> para verlos aquí.</p>' +
+      '<button class="cerrar" id="cmpCerrar">Cancelar</button>');
+  }
+
+  /* ---------- 3) Resultado al volver de Bold ---------- */
+  function mostrarResultado(res) {
+    if (!res) return;
+    var e = res.estado;
+
+    if (e === 'ENTREGADO') {
+      var filas = [['Plataforma', res.producto], ['Correo', res.correo], ['Contraseña', res.pass], ['Perfil', res.perfil]];
+      if (res.pin) filas.push(['PIN', res.pin]);
+      ventana('<div class="ico">✅</div><h2>¡Pago aprobado!</h2>' +
+        '<p>Estos son los datos de tu pantalla. También te los enviamos a tu correo.</p>' +
+        '<div class="compra-datos">' + filas.map(function (f) { return '<div><span>' + esc(f[0]) + '</span><b>' + esc(f[1]) + '</b></div>'; }).join('') + '</div>' +
+        '<button class="btn btn-principal" id="cmpCopiar">📋 Copiar datos</button>' +
+        botonWA('Enviar mis datos por WhatsApp',
+          'Hola NeftStream, te compré la siguiente pantalla en la página:\n\n' +
+          filas.map(function (f) { return f[0] + ': ' + f[1]; }).join('\n') +
+          '\nPedido: ' + res.pedido) +
+        '<p class="compra-nota">Pedido ' + esc(res.pedido) + '. Guarda esta página: si la vuelves a abrir, verás tus datos.</p>' +
+        '<button class="cerrar" id="cmpCerrar">Cerrar</button>', false);
+      $('cmpCopiar').onclick = function () {
+        copiar(res.mensaje || filas.map(function (f) { return f[0] + ': ' + f[1]; }).join('\n'));
+      };
+      return;
+    }
+
+    if (e === 'PENDIENTE') {
+      ventana('<div class="girador"></div><h2>Confirmando tu pago...</h2>' +
+        '<p>Esto toma unos segundos. No cierres esta página.</p>', false);
+      intentos = 0;
+      esperar(res);
+      return;
+    }
+
+    if (e === 'PAGADO_SIN_STOCK' || e === 'REVISAR') {
+      ventana('<div class="ico">🙏</div><h2>Recibimos tu pago</h2>' +
+        '<p>Tu pedido <b>' + esc(res.pedido) + '</b> necesita una revisión rápida. Te entregamos tu pantalla por WhatsApp en breve.</p>' +
+        botonWA('Escribir por WhatsApp', 'Hola NeftStream, pagué ' + res.producto + ' en la página. Pedido ' + res.pedido) +
+        '<button class="cerrar" id="cmpCerrar">Cerrar</button>');
+      return;
+    }
+
+    if (e === 'NO_EXISTE') {
+      ventana('<div class="ico">🔎</div><h2>No encontramos el pedido</h2>' +
+        '<p>Si ya pagaste, escríbenos con el comprobante y te ayudamos.</p>' +
+        botonWA('Escribir por WhatsApp', 'Hola NeftStream, hice un pago en la página y necesito ayuda.') +
+        '<button class="cerrar" id="cmpCerrar">Cerrar</button>');
+      return;
+    }
+
+    // RECHAZADO, CANCELADO, VENCIDO
+    ventana('<div class="ico">⚠️</div><h2>El pago no se completó</h2>' +
+      '<p>No se hizo ningún cobro por el pedido <b>' + esc(res.pedido || '') + '</b>. Puedes intentarlo de nuevo.</p>' +
+      '<button class="btn btn-principal" id="cmpOtraVez">Ver planes</button>' +
+      botonWA('Comprar por WhatsApp', 'Hola NeftStream, quiero comprar ' + (res.producto || '')) +
+      '<button class="cerrar" id="cmpCerrar">Cerrar</button>');
+    $('cmpOtraVez').onclick = function () { cerrar(); irA('productos'); };
+  }
+
+  function esperar(res) {
+    intentos++;
+    if (intentos > 24) {
+      ventana('<div class="ico">⏳</div><h2>Aún no vemos tu pago</h2>' +
+        '<p>Si ya pagaste, en unos minutos se confirma solo: vuelve a abrir esta página. Si no completaste el pago, puedes intentarlo de nuevo.</p>' +
+        botonWA('Escribir por WhatsApp', 'Hola NeftStream, pagué en la página. Pedido ' + res.pedido) +
+        '<button class="cerrar" id="cmpCerrar">Cerrar</button>');
+      return;
+    }
+    temporizador = setTimeout(function () {
+      llamarApi({ api: 'pedido', pedido: res.pedido, t: res.token })
+        .then(function (r) {
+          r = r || {}; r.token = res.token; if (!r.pedido) r.pedido = res.pedido;
+          if (r.estado === 'PENDIENTE') esperar(res); else mostrarResultado(r);
+        })
+        .catch(function () { esperar(res); });
+    }, 5000);
+  }
+
+  return { abrir: abrir, mostrarResultado: mostrarResultado };
+})();
+
+
+
+/** Quita la pantalla de carga con una animación suave. */
+function quitarCarga() {
+  var c = $('cargaInicial');
+  if (!c) return;
+  requestAnimationFrame(function () {
+    c.style.opacity = '0';
+    setTimeout(function () { if (c.parentNode) c.remove(); }, 450);
+  });
+}
+
+/* =====================================================================
+ *  ARRANQUE
+ * ===================================================================== */
+// El modo edición se usa desde el enlace de administrador de Apps Script
+ED.abrirLogin = function () { window.top.location.href = API + '?admin=1'; };
+
+function leerParam(nombre) {
+  var m = new RegExp('[?&]' + nombre + '=([^&#]*)').exec(location.search);
+  return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+}
+
+function arrancar(intento) {
+  llamarApi({ api: 'datos' })
+    .then(function (d) {
+      if (!d || d.ok === false) throw new Error('sin datos');
+      M = modeloDesdePublico(d);
+      pintar();
+      quitarCarga();
+
+      // Regreso del pago (PSE): ?pedido=...&t=...
+      var pedido = leerParam('pedido'), token = leerParam('t');
+      if (pedido && token) {
+        COMPRA.mostrarResultado({ estado: 'PENDIENTE', pedido: pedido, token: token, primeraVez: true });
+        llamarApi({ api: 'pedido', pedido: pedido, t: token, 'bold-tx-status': leerParam('bold-tx-status') })
+          .then(function (r) { r = r || {}; r.token = token; if (!r.pedido) r.pedido = pedido; if (r.estado !== 'PENDIENTE') COMPRA.mostrarResultado(r); })
+          .catch(function () {});
         return;
       }
-
-      // Navegadores normales: la tienda carga dentro del marco
-      var marco = document.createElement('iframe');
-      marco.title = 'NEFTSTREAM';
-      marco.setAttribute('allow', 'clipboard-write; fullscreen');
-      marco.setAttribute('allowfullscreen', '');
-      var cargo = false;
-      marco.onload = function () {
-        cargo = true;
-        // Pequeña espera para que la tienda termine de dibujarse
-        setTimeout(function () { document.getElementById('carga').classList.add('oculta'); }, 700);
-      };
-      marco.src = url;
-      document.body.appendChild(marco);
-
-      // Si en 10 segundos no cargó, se ofrece abrirla directamente
-      setTimeout(function () { if (!cargo) mostrarBoton(); }, 10000);
-
-      function mostrarBoton() {
-        document.getElementById('girador').style.display = 'none';
-        document.getElementById('textoCarga').textContent = 'La tienda está tardando en cargar.';
-        abrir.style.display = 'inline-block';
-      }
-    })();
-  </script>
+      setTimeout(function () { mostrarAviso(false); }, 700);
+    })
+    .catch(function () {
+      if ((intento || 0) < 2) { setTimeout(function () { arrancar((intento || 0) + 1); }, 1500); return; }
+      var c = $('cargaInicial');
+      if (c) c.innerHTML = '<div style="width:58px;height:58px;border-radius:16px;background:#e50914;color:#fff;display:grid;place-items:center;font-weight:800;font-size:26px;">N</div>' +
+        '<div style="color:#6b6b6b;font-size:15px;font-weight:600;text-align:center;padding:0 24px;">No pudimos cargar la tienda. Revisa tu conexión.</div>' +
+        '<button onclick="location.reload()" style="border:none;background:#e50914;color:#fff;font-weight:700;font-size:15px;padding:13px 26px;border-radius:12px;cursor:pointer;">Intentar de nuevo</button>';
+    });
+}
+arrancar(0);
+</script>
 </body>
 </html>

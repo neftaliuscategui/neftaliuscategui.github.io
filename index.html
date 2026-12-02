@@ -17,13 +17,13 @@
   <!-- Vista previa al compartir el enlace (WhatsApp, Facebook, etc.) -->
   <meta property="og:title" content="NEFTSTREAM" />
   <meta property="og:description" content="Paga por PSE y recibe tus datos al instante." />
-  <meta property="og:image" content="https://neftaliuscategui.github.io/portada-neftstream.jpg" />
+  <meta property="og:image" content="https://raw.githubusercontent.com/NUSCATEGUIP12/NEFTSTREAM/main/imagenes/preview.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:url" content="https://neftaliuscategui.com" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://neftaliuscategui.github.io/portada-neftstream.jpg" />
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/NUSCATEGUIP12/NEFTSTREAM/main/imagenes/preview.jpg" />
 
   <!-- Logo de la pestaña del navegador -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e50914'/%3E%3Ctext x='32' y='45' font-family='Arial,Helvetica,sans-serif' font-size='38' font-weight='900' fill='%23ffffff' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E" />
@@ -1543,20 +1543,8 @@ function leerParam(nombre) {
  *  - Si BENDICION_ACTIVA = NO o falla la bienvenida, carga directo como antes.
  * --------------------------------------------------------------------- */
 function arrancar() {
-  var pedido = leerParam('pedido'), token = leerParam('t');
-  if ((pedido && token) || leerSS('neft_bendicion_vista') === '1') { cargarTodo(0); return; }
-  llamarApi({ api: 'bienvenida' })
-    .then(function (d) {
-      if (!d || !d.config || !si(d.config.BENDICION_ACTIVA)) { cargarTodo(0); return; }
-      M = { cfg: d.config, productos: [], nosotros: [], videos: [] };
-      aplicarColores();
-      var c = $('cargaInicial'); if (c) c.style.display = 'none';
-      mostrarBendicion(true, function () {
-        var c2 = $('cargaInicial'); if (c2) { c2.style.display = 'flex'; c2.style.opacity = '1'; }
-        cargarTodo(0);
-      });
-    })
-    .catch(function () { cargarTodo(0); });
+  // Carga la página de una vez; el anuncio y la bendición salen encima de la página ya cargada.
+  cargarTodo(0);
 }
 
 function cargarTodo(intento) {
